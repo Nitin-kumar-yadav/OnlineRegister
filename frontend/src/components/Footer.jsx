@@ -1,99 +1,137 @@
+import { Link } from "react-router-dom";
 import { FaGithub } from "react-icons/fa";
 import { HiArrowUpRight } from "react-icons/hi2";
 
-const footerLinks = [
-    { label: "Command Home", href: "#" },
-    { label: "Fleet", href: "#fleet" },
-    { label: "Imperatives", href: "#imperatives" },
-    { label: "Login", href: "#" },
-];
-
 const Footer = () => {
-    return (
-        <footer className="relative w-[75%] mx-auto bg-transparent border-t border-white/10 font-sans" style={{ marginBottom: '20px' }} >
-
-            <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#00D4FF] to-transparent opacity-40" />
-
-
-            <div className="px-6 md:px-16 lg:px-24 py-14">
-                <div className="flex flex-col md:flex-row justify-between gap-12">
-
-
-                    <div className="max-w-xs">
-
-                        <div className="flex items-center gap-3 mb-4">
-                            <div className="w-9 h-9 rounded-md flex items-center justify-center text-sm font-bold bg-[#00D4FF]/10 border border-[#00D4FF]/30 text-[#00D4FF] tracking-wider">
-                                HAL
-                            </div>
-                            <span className="text-white font-semibold text-sm tracking-wide">
-                                Hindustan Aeronautics
-                            </span>
-                        </div>
-                        <p className="text-xs leading-relaxed text-gray-400">
-                            Design, manufacture and lifecycle support of combat aircraft,
-                            rotary platforms and aero-engines — engineered in India.
-                        </p>
-
-
-                        <span className="inline-block mt-5 text-[10px] font-bold tracking-[0.25em] uppercase px-3 py-1 rounded-full border border-[#00D4FF]/25 text-[#00D4FF] bg-[#00D4FF]/5">
-                            Atmanirbhar Bharat
-                        </span>
-                    </div>
-
-
-                    <div>
-                        <p className="text-[10px] font-bold tracking-[0.25em] uppercase mb-5 text-white/30">
-                            Navigation
-                        </p>
-                        <ul className="flex flex-col gap-3">
-                            {footerLinks.map((l) => (
-                                <li key={l.label}>
-                                    <a
-                                        href={l.href}
-                                        className="text-sm flex items-center gap-1.5 group text-gray-400 hover:text-[#00D4FF] transition-colors duration-200 ease-in-out"
-                                    >
-                                        {l.label}
-                                        <HiArrowUpRight
-                                            size={11}
-                                            className="opacity-0 transition-opacity duration-200 ease-in-out group-hover:opacity-100"
-                                        />
-                                    </a>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-
-                    <div className="flex flex-col items-start md:items-end gap-4">
-                        <p className="text-[10px] font-bold tracking-[0.25em] uppercase text-white/30">
-                            Developed by
-                        </p>
-                        <p className="text-sm font-semibold text-white tracking-wide">
-                            Nitin Kumar Yadav
-                        </p>
-                        <a
-                            href="https://github.com/Nitin-kumar-yadav"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium bg-white/5 border border-white/10 text-gray-300 transition-all duration-200 ease-in-out hover:bg-[#00D4FF]/10 hover:border-[#00D4FF]/30 hover:text-[#00D4FF]"
-                        >
-                            <FaGithub size={15} />
-                            GitHub
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-
-            <div className="px-6 md:px-16 lg:px-24 py-4 flex flex-col md:flex-row items-center justify-between gap-2 border-t border-white/5">
-                <p className="text-xs text-white/25">
-                    © {new Date().getFullYear()} Hindustan Aeronautics Limited. All rights reserved.
+  return (
+    <footer
+      className="w-full mt-12 border-t"
+      style={{
+        borderColor: "var(--border-color)",
+        backgroundColor: "var(--bg-secondary)",
+      }}
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
+          {/* Brand */}
+          <div className="md:col-span-5">
+            <div className="flex items-center gap-3 mb-4">
+              <div
+                className="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-extrabold tracking-wider"
+                style={{
+                  backgroundColor: "var(--accent-dim)",
+                  border: "1px solid var(--accent-glow)",
+                  color: "var(--accent)",
+                }}
+              >
+                HAL
+              </div>
+              <div>
+                <p className="text-sm font-bold text-[var(--text-primary)]">
+                  Hindustan Aeronautics
                 </p>
-                <p className="text-xs text-white/20">
-                    India
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  Online Register System
                 </p>
+              </div>
             </div>
-        </footer>
-    );
+            <p className="text-xs leading-relaxed max-w-sm text-[var(--text-muted)]">
+              Design, manufacture and lifecycle support of combat aircraft, rotary
+              platforms and aero-engines — engineered in India.
+            </p>
+            <span
+              className="inline-block mt-4 text-[10px] font-bold tracking-[0.2em] uppercase px-3 py-1 rounded-full"
+              style={{
+                backgroundColor: "var(--accent-dim)",
+                border: "1px solid var(--accent-glow)",
+                color: "var(--accent)",
+              }}
+            >
+              Atmanirbhar Bharat
+            </span>
+          </div>
+
+          {/* Navigation */}
+          <div className="md:col-span-4">
+            <p className="text-[11px] font-bold tracking-[0.2em] uppercase mb-4 text-[var(--text-secondary)]">
+              Navigation
+            </p>
+            <ul className="grid grid-cols-2 gap-2.5 text-sm">
+              <li>
+                <Link
+                  to="/"
+                  onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                  className="inline-flex items-center gap-1 text-[var(--text-muted)] hover:text-[var(--accent)]"
+                >
+                  Command Home
+                  <HiArrowUpRight size={12} />
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/dashboard"
+                  className="inline-flex items-center gap-1 text-[var(--text-muted)] hover:text-[var(--accent)]"
+                >
+                  Dashboard
+                  <HiArrowUpRight size={12} />
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/createregister"
+                  className="inline-flex items-center gap-1 text-[var(--text-muted)] hover:text-[var(--accent)]"
+                >
+                  Create Register
+                  <HiArrowUpRight size={12} />
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/login"
+                  className="inline-flex items-center gap-1 text-[var(--text-muted)] hover:text-[var(--accent)]"
+                >
+                  Operator Login
+                  <HiArrowUpRight size={12} />
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Developer */}
+          <div className="md:col-span-3 flex flex-col md:items-end gap-3">
+            <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[var(--text-muted)]">
+              Developed by
+            </p>
+            <p className="text-sm font-semibold text-[var(--text-primary)]">
+              Nitin Kumar Yadav
+            </p>
+            <a
+              href="https://github.com/Nitin-kumar-yadav"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold border hover:border-[var(--border-hover)] hover:text-[var(--accent)]"
+              style={{
+                backgroundColor: "var(--bg-surface)",
+                borderColor: "var(--border-color)",
+                color: "var(--text-secondary)",
+              }}
+            >
+              <FaGithub size={14} />
+              GitHub Profile
+            </a>
+          </div>
+        </div>
+
+        <div
+          className="mt-10 pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[var(--text-muted)]"
+          style={{ borderColor: "var(--border-subtle)" }}
+        >
+          <p>© {new Date().getFullYear()} Hindustan Aeronautics Limited. All rights reserved.</p>
+          <p>Engineered in India</p>
+        </div>
+      </div>
+    </footer>
+  );
 };
 
 export default Footer;

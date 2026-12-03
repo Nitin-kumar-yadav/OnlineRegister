@@ -1,142 +1,356 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import heroBg from '../assets/hero.png';
+import { useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { FaBook, FaTrash, FaPlus } from "react-icons/fa";
-import toast from 'react-hot-toast';
-import { useRegisterStore } from '../store/useRegisterStore';
+import { HiOutlineArrowLeft, HiOutlineTableCells, HiOutlineSparkles } from "react-icons/hi2";
+import toast from "react-hot-toast";
+import { useRegisterStore } from "../store/useRegisterStore";
+import { useTheme } from "../context/ThemeContext";
+
+const fieldTypes = ["String", "Number", "Date", "Boolean"];
 
 const DataFieldSet = () => {
+  const navigate = useNavigate();
+  const { CreateRegister, FieldSet } = useRegisterStore();
+  const { theme } = useTheme();
+  const nextIdRef = useRef(2);
 
-    const [fields, setFields] = useState([{ id: Date.now(), name: '', type: 'String' }]);
+  const [fields, setFields] = useState([{ id: 1, name: "", type: "String" }]);
+  const [registerName, setRegisterName] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const fieldTypes = ['String', 'Number', 'Date', 'Boolean'];
+  const addField = (e) => {
+    e.preventDefault();
+    const id = nextIdRef.current++;
+    setFields((prev) => [...prev, { id, name: "", type: "String" }]);
+  };
 
-    const addField = (e) => {
-        e.preventDefault();
-        setFields([...fields, { id: Date.now(), name: '', type: 'String' }]);
-    };
+  const removeField = (id) => {
+    setFields((prev) => prev.filter((field) => field.id !== id));
+  };
 
-    const removeField = (id) => {
-        setFields(fields.filter(field => field.id !== id));
-    };
-
-    const handleNameChange = (id, newName) => {
-        setFields(fields.map(field => field.id === id ? { ...field, name: newName } : field));
-    };
-
-    const handleTypeChange = (id, newType) => {
-        setFields(fields.map(field => field.id === id ? { ...field, type: newType } : field));
-    };
-    const navigate = useNavigate();
-    const { CreateRegister, FieldSet, register } = useRegisterStore();
-    const handleCreateRegister = async () => {
-        try {
-            const result = await CreateRegister(registerName);
-            if (result) {
-                toast.success('Register created successfully');
-            }
-            setRegisterName("")
-            const fieldsResponse = await FieldSet(result?._id, fields);
-            console.log(fieldsResponse);
-            if (fieldsResponse) {
-                toast.success('Fields added successfully');
-            }
-            setFields([]);
-            navigate("/dashboard")
-        } catch (error) {
-            toast.error(error.message);
-        }
-    };
-
-    const [registerName, setRegisterName] = useState('');
-
-    return (
-        <div
-            className="w-full min-h-screen flex items-center justify-center relative overflow-hidden"
-            style={{
-                backgroundImage: `url(${heroBg})`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-            }}
-        >
-            <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/40 to-black/80 backdrop-blur-[2px]"></div>
-            <div className="relative z-10 w-full max-w-md p-8 md:p-10 rounded-2xl shadow-2xl min-h-[40vh] max-h-[80vh] overflow-y-auto custom-scrollbar">
-                <div className="fixed inset-0 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl -z-10 pointer-events-none"></div>
-                <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#00D4FF] to-transparent opacity-50"></div>
-                <div className="relative z-20 flex flex-col items-center">
-
-                    <div className="w-12 h-12 rounded-lg flex items-center justify-center text-lg font-bold bg-[#00D4FF]/10 border border-[#00D4FF]/30 text-[#00D4FF] tracking-wider mb-6 shadow-[0_0_15px_rgba(0,212,255,0.2)] " style={{ marginTop: '20px' }}>
-                        HAL
-                    </div>
-
-                    <h2 className="text-2xl font-bold text-white tracking-wide mb-2" style={{ fontFamily: "var(--font-inter)", marginBottom: '20px' }}>
-                        Create Register
-                    </h2>
-
-                    <div className='flex flex-col gap-5 w-full mt-6'>
-                        <div className='flex items-center gap-3 w-full bg-black/40 border border-white/10 rounded-lg px-4 py-1 focus-within:border-[#00D4FF]/50 focus-within:ring-1 focus-within:ring-[#00D4FF]/50 transition-all duration-300'>
-                            <span className='text-gray-400'><FaBook className="w-5 h-5" /></span>
-                            <input
-                                type='text'
-                                placeholder='Register Name'
-                                value={registerName}
-                                onChange={(e) => setRegisterName(e.target.value)}
-                                className='w-full bg-transparent text-white outline-none p-2 placeholder-gray-500 h-[30px]'
-                            />
-                        </div>
-                        {fields.map((field, index) => (
-                            <div key={field.id} className='flex items-center gap-3 w-full bg-black/40 border border-white/10 rounded-lg px-4 py-1 focus-within:border-[#00D4FF]/50 focus-within:ring-1 focus-within:ring-[#00D4FF]/50 transition-all duration-300'>
-                                <span className='text-gray-400'><FaBook className="w-5 h-5" /></span>
-                                <input
-                                    type="text"
-                                    placeholder={`Data Field ${index}`}
-                                    value={field.name}
-                                    onChange={(e) => handleNameChange(field.id, e.target.value)}
-                                    className='flex-1 bg-transparent text-white outline-none p-2 placeholder-gray-500 h-[30px]'
-                                />
-                                <select
-                                    value={field.type}
-                                    onChange={(e) => handleTypeChange(field.id, e.target.value)}
-                                    className='bg-white/10 text-white text-xs border border-white/15 rounded-md px-2 py-1.5 outline-none cursor-pointer appearance-none focus:border-[#00D4FF]/50 transition-all duration-200'
-                                    style={{ minWidth: '85px' }}
-                                >
-                                    {fieldTypes.map((t) => (
-                                        <option key={t} value={t} className='bg-[#1a1a24] text-white'>
-                                            {t}
-                                        </option>
-                                    ))}
-                                </select>
-                                {index > 0 && (
-                                    <button
-                                        type="button"
-                                        onClick={() => removeField(field.id)}
-                                        className="text-red-500 hover:text-red-400 p-1"
-                                    >
-                                        <FaTrash />
-                                    </button>
-                                )}
-                            </div>
-                        ))}
-
-                        <div className="flex justify-end w-full">
-                            <button
-                                type="button"
-                                onClick={addField}
-                                className="flex items-center gap-2 text-sm text-[#00D4FF] hover:text-white transition-colors"
-                            >
-                                <FaPlus /> Add Field
-                            </button>
-                        </div>
-
-                        <button onClick={handleCreateRegister} className='w-full mt-4 py-3.5 bg-[#00D4FF]/10 border border-[#00D4FF]/30 hover:bg-[#00D4FF]/20 hover:border-[#00D4FF]/50 text-[#00D4FF] font-semibold rounded-lg tracking-widest uppercase text-sm transition-all duration-300 shadow-[0_0_15px_rgba(0,212,255,0.1)] hover:shadow-[0_0_25px_rgba(0,212,255,0.3)] h-[50px] cursor-pointer' style={{ marginBottom: '20px' }}>
-                            Create
-                        </button>
-                    </div>
-
-                </div>
-            </div>
-        </div>
+  const handleNameChange = (id, newName) => {
+    setFields((prev) =>
+      prev.map((field) => (field.id === id ? { ...field, name: newName } : field))
     );
+  };
+
+  const handleTypeChange = (id, newType) => {
+    setFields((prev) =>
+      prev.map((field) => (field.id === id ? { ...field, type: newType } : field))
+    );
+  };
+
+  const handleCreateRegister = async (e) => {
+    e.preventDefault();
+
+    const trimmedName = registerName.trim();
+    if (!trimmedName) {
+      toast.error("Please enter a register name");
+      return;
+    }
+
+    const validFields = fields
+      .map((f) => ({ ...f, name: f.name.trim() }))
+      .filter((f) => f.name !== "");
+
+    if (validFields.length === 0) {
+      toast.error("Please add at least one field name");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const result = await CreateRegister(trimmedName);
+      if (result) {
+        toast.success("Register created successfully");
+      }
+      const fieldsResponse = await FieldSet(result?._id, validFields);
+      if (fieldsResponse) {
+        toast.success("Fields configured successfully");
+      }
+      setRegisterName("");
+      const resetId = nextIdRef.current++;
+      setFields([{ id: resetId, name: "", type: "String" }]);
+      navigate("/dashboard");
+    } catch (error) {
+      toast.error(error.response?.data?.message || error.message || "Failed to create register");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const previewFields = fields.filter((f) => f.name.trim() !== "");
+
+  return (
+    <div className="min-h-screen w-full pt-28 pb-16 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto">
+        {/* Back Breadcrumb */}
+        <Link
+          to="/dashboard"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--accent)] mb-6"
+        >
+          <HiOutlineArrowLeft className="w-4 h-4" />
+          Back to Dashboard
+        </Link>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Main Schema Builder Form */}
+          <form
+            onSubmit={handleCreateRegister}
+            className="lg:col-span-7 glass-panel rounded-2xl p-6 sm:p-8"
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div
+                className="w-11 h-11 rounded-xl flex items-center justify-center border"
+                style={{
+                  backgroundColor: "var(--accent-dim)",
+                  borderColor: "var(--accent-glow)",
+                  color: "var(--accent)",
+                }}
+              >
+                <HiOutlineTableCells className="w-5 h-5" />
+              </div>
+              <div>
+                <h1 className="text-xl sm:text-2xl font-bold text-[var(--text-primary)]">
+                  Create New Register
+                </h1>
+                <p className="text-xs sm:text-sm text-[var(--text-muted)]">
+                  Define the register title and custom data columns.
+                </p>
+              </div>
+            </div>
+
+            {/* Register Name */}
+            <div className="mb-6">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">
+                Register Name
+              </label>
+              <div className="relative">
+                <FaBook className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
+                <input
+                  type="text"
+                  placeholder="e.g., Flight Maintenance Log"
+                  value={registerName}
+                  onChange={(e) => setRegisterName(e.target.value)}
+                  className="ui-input pl-10 pr-4 py-2.5 text-sm"
+                />
+              </div>
+            </div>
+
+            {/* Dynamic Fields */}
+            <div className="mb-6">
+              <div className="flex items-center justify-between mb-2.5">
+                <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                  Data Fields ({fields.length})
+                </label>
+                <span className="text-[11px] text-[var(--text-muted)]">
+                  Name &amp; Data Type
+                </span>
+              </div>
+
+              <div className="flex flex-col gap-3">
+                {fields.map((field, index) => (
+                  <div
+                    key={field.id}
+                    className="flex items-center gap-2.5 p-2 rounded-xl border"
+                    style={{
+                      backgroundColor: "var(--bg-surface)",
+                      borderColor: "var(--border-color)",
+                    }}
+                  >
+                    <span
+                      className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 tabular-nums"
+                      style={{
+                        backgroundColor: "var(--accent-dim)",
+                        color: "var(--accent)",
+                      }}
+                    >
+                      {index + 1}
+                    </span>
+
+                    <input
+                      type="text"
+                      placeholder={`Field ${index + 1} name`}
+                      value={field.name}
+                      onChange={(e) => handleNameChange(field.id, e.target.value)}
+                      className="ui-input px-3 py-2 text-sm flex-1"
+                    />
+
+                    <select
+                      value={field.type}
+                      onChange={(e) => handleTypeChange(field.id, e.target.value)}
+                      className="px-3 py-2 rounded-xl text-xs font-semibold border outline-none cursor-pointer"
+                      style={{
+                        backgroundColor: "var(--bg-input)",
+                        color: "var(--text-primary)",
+                        borderColor: "var(--border-color)",
+                        minWidth: "96px",
+                      }}
+                    >
+                      {fieldTypes.map((t) => (
+                        <option
+                          key={t}
+                          value={t}
+                          style={{
+                            backgroundColor: theme === "dark" ? "#0f1726" : "#ffffff",
+                            color: theme === "dark" ? "#f1f5f9" : "#0f172a",
+                          }}
+                        >
+                          {t}
+                        </option>
+                      ))}
+                    </select>
+
+                    {fields.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => removeField(field.id)}
+                        title="Remove field"
+                        className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--danger)] hover:bg-[var(--danger-dim)] cursor-pointer shrink-0"
+                      >
+                        <FaTrash size={12} />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={addField}
+                className="mt-3 w-full py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 border border-dashed cursor-pointer hover:border-[var(--border-hover)]"
+                style={{
+                  borderColor: "var(--border-color)",
+                  color: "var(--accent)",
+                  backgroundColor: "var(--bg-surface)",
+                }}
+              >
+                <FaPlus size={10} />
+                Add Another Field
+              </button>
+            </div>
+
+            {/* Form Actions */}
+            <div className="flex items-center justify-end gap-3 pt-4 border-t" style={{ borderColor: "var(--border-subtle)" }}>
+              <Link
+                to="/dashboard"
+                className="px-5 py-2.5 rounded-xl text-sm font-medium border hover:bg-[var(--bg-surface-hover)]"
+                style={{
+                  borderColor: "var(--border-color)",
+                  color: "var(--text-secondary)",
+                }}
+              >
+                Cancel
+              </Link>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="px-6 py-2.5 rounded-xl text-sm font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                style={{
+                  backgroundColor: "var(--accent)",
+                  color: "var(--accent-contrast)",
+                  boxShadow: "var(--shadow-glow)",
+                }}
+              >
+                {isSubmitting ? "Creating..." : "Create Register"}
+              </button>
+            </div>
+          </form>
+
+          {/* Live Schema Preview Panel */}
+          <aside className="lg:col-span-5 glass-panel rounded-2xl p-6">
+            <div className="flex items-center gap-2 mb-4">
+              <HiOutlineSparkles className="w-4 h-4" style={{ color: "var(--accent)" }} />
+              <h2 className="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                Live Table Preview
+              </h2>
+            </div>
+
+            <div
+              className="rounded-xl p-4 border mb-4"
+              style={{
+                backgroundColor: "var(--bg-surface)",
+                borderColor: "var(--border-color)",
+              }}
+            >
+              <p className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                Register Title
+              </p>
+              <p className="mt-1 text-base font-bold text-[var(--text-primary)] truncate">
+                {registerName.trim() || "Untitled Register"}
+              </p>
+            </div>
+
+            <p className="text-xs font-semibold text-[var(--text-muted)] mb-2.5">
+              Resulting Columns
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <span
+                className="px-2.5 py-1 rounded-lg text-xs font-mono border"
+                style={{
+                  backgroundColor: "var(--bg-surface)",
+                  borderColor: "var(--border-color)",
+                  color: "var(--text-muted)",
+                }}
+              >
+                # S.No
+              </span>
+
+              {previewFields.length === 0 ? (
+                <span className="text-xs italic text-[var(--text-muted)] py-1">
+                  Add field names to preview columns...
+                </span>
+              ) : (
+                previewFields.map((f) => (
+                  <span
+                    key={f.id}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border"
+                    style={{
+                      backgroundColor: "var(--accent-dim)",
+                      borderColor: "var(--accent-glow)",
+                      color: "var(--text-primary)",
+                    }}
+                  >
+                    <span>{f.name}</span>
+                    <span
+                      className="text-[10px] font-mono px-1.5 py-0.5 rounded"
+                      style={{
+                        backgroundColor: "var(--bg-card-solid)",
+                        color: "var(--accent)",
+                      }}
+                    >
+                      {f.type}
+                    </span>
+                  </span>
+                ))
+              )}
+
+              <span
+                className="px-2.5 py-1 rounded-lg text-xs font-mono border"
+                style={{
+                  backgroundColor: "var(--bg-surface)",
+                  borderColor: "var(--border-color)",
+                  color: "var(--text-muted)",
+                }}
+              >
+                IP Address
+              </span>
+              <span
+                className="px-2.5 py-1 rounded-lg text-xs font-mono border"
+                style={{
+                  backgroundColor: "var(--bg-surface)",
+                  borderColor: "var(--border-color)",
+                  color: "var(--text-muted)",
+                }}
+              >
+                Created
+              </span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  );
 };
 
 export default DataFieldSet;
