@@ -3,12 +3,11 @@ import Footer from "../components/Footer";
 import Hero from "../components/Hero";
 import Imperatives from "../components/Imperatives";
 
-
 const Home = () => {
   return (
-    <div className="flex items-center justify-center min-h-[100vh] flex-col">
+    <div className="flex flex-col min-h-screen w-full">
       <Hero />
-      <main >
+      <main className="flex-1 w-full">
         <Fleet />
         <Imperatives />
       </main>

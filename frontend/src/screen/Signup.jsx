@@ -1,90 +1,157 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import heroBg from '../assets/hero.png';
-import { HiOutlineUser, HiOutlineLockClosed } from 'react-icons/hi2';
-import { useAuthStore } from '../store/useAuthStore';
-import toast from 'react-hot-toast';
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { HiOutlineUser, HiOutlineLockClosed, HiOutlineEye, HiOutlineEyeSlash } from "react-icons/hi2";
+import { useAuthStore } from "../store/useAuthStore";
+import toast from "react-hot-toast";
 
 const Signup = () => {
-    const navigate = useNavigate();
-    const { signup } = useAuthStore();
+  const navigate = useNavigate();
+  const { signup } = useAuthStore();
 
-    const [formData, setFormData] = useState({
-        username: '',
-        password: ''
-    })
-    const [confirmPassword, setConfirmPassword] = useState('');
+  const [formData, setFormData] = useState({
+    username: "",
+    password: "",
+  });
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const handleSignup = (e) => {
-        e.preventDefault();
-        if (formData.password !== confirmPassword) {
-            toast.error("Passwords do not match");
-            return;
-        }
-        const res = signup(formData);
-        setFormData({ username: '', password: '' });
-        setConfirmPassword('');
-        if (res.success) {
-            navigate('/dashboard');
-        }
-    };
+  const handleSignup = async (e) => {
+    e.preventDefault();
+    if (formData.password !== confirmPassword) {
+      toast.error("Passwords do not match");
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      const res = await signup(formData);
+      if (res?.success) {
+        setFormData({ username: "", password: "" });
+        setConfirmPassword("");
+        navigate("/dashboard");
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
-    return (
+  return (
+    <div className="min-h-screen w-full flex items-center justify-center pt-24 pb-12 px-4">
+      <div className="w-full max-w-md glass-panel rounded-2xl p-8 relative overflow-hidden">
+        {/* Top Accent Line */}
         <div
-            className="w-full min-h-screen flex items-center justify-center relative overflow-hidden"
+          className="absolute top-0 inset-x-0 h-0.5"
+          style={{
+            background: "linear-gradient(90deg, transparent, var(--accent), transparent)",
+          }}
+        />
+
+        <div className="flex flex-col items-center text-center mb-8">
+          <div
+            className="w-12 h-12 rounded-xl flex items-center justify-center text-sm font-extrabold tracking-wider mb-4 border"
             style={{
-                backgroundImage: `url(${heroBg})`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
+              backgroundColor: "var(--accent-dim)",
+              borderColor: "var(--accent-glow)",
+              color: "var(--accent)",
+              boxShadow: "var(--shadow-glow)",
             }}
-        >
-            <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/40 to-black/80 backdrop-blur-[2px]"></div>
-            <div className="relative z-10 w-full max-w-md p-8 md:p-10 rounded-2xl shadow-2xl overflow-hidden h-[40vh]">
-                <div className="absolute inset-0 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl "></div>
-                <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#00D4FF] to-transparent opacity-50"></div>
-                <div className="relative z-20 flex flex-col items-center">
-
-                    <div className="w-12 h-12 rounded-lg flex items-center justify-center text-lg font-bold bg-[#00D4FF]/10 border border-[#00D4FF]/30 text-[#00D4FF] tracking-wider mb-6 shadow-[0_0_15px_rgba(0,212,255,0.2)] " style={{ marginTop: '20px' }}>
-                        HAL
-                    </div>
-
-                    <h2 className="text-2xl font-bold text-white tracking-wide mb-2" style={{ fontFamily: "var(--font-inter)", marginBottom: '20px' }}>
-                        Request Access
-                    </h2>
-
-                    <form className='flex flex-col gap-5 w-[80%] mt-6'>
-                        <div className='flex items-center gap-3 w-full bg-black/40 border border-white/10 rounded-lg px-4 py-1 focus-within:border-[#00D4FF]/50 focus-within:ring-1 focus-within:ring-[#00D4FF]/50 transition-all duration-300'>
-                            <span className='text-gray-400'><HiOutlineUser className="w-5 h-5" /></span>
-                            <input type="text" placeholder='Username' className='w-full bg-transparent text-white outline-none p-2 placeholder-gray-500 h-[30px]' value={formData.username} onChange={(e) => setFormData({ ...formData, username: e.target.value })} />
-                        </div>
-
-                        <div className='flex items-center gap-3 w-full bg-black/40 border border-white/10 rounded-lg px-4 py-1 focus-within:border-[#00D4FF]/50 focus-within:ring-1 focus-within:ring-[#00D4FF]/50 transition-all duration-300'>
-                            <span className='text-gray-400'><HiOutlineLockClosed className="w-5 h-5" /></span>
-                            <input type="password" placeholder='Password' className='w-full bg-transparent text-white outline-none p-2 placeholder-gray-500 h-[30px]' value={formData.password} onChange={(e) => setFormData({ ...formData, password: e.target.value })} />
-                        </div>
-                        <div className='flex items-center gap-3 w-full bg-black/40 border border-white/10 rounded-lg px-4 py-1 focus-within:border-[#00D4FF]/50 focus-within:ring-1 focus-within:ring-[#00D4FF]/50 transition-all duration-300'>
-                            <span className='text-gray-400'><HiOutlineLockClosed className="w-5 h-5" /></span>
-                            <input type="password" placeholder='Confirm Password' className='w-full bg-transparent text-white outline-none p-2 placeholder-gray-500 h-[30px]' value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
-                        </div>
-
-                        <button onClick={handleSignup} type='submit' className='w-full mt-4 py-3.5 bg-[#00D4FF]/10 border border-[#00D4FF]/30 hover:bg-[#00D4FF]/20 hover:border-[#00D4FF]/50 text-[#00D4FF] font-semibold rounded-lg tracking-widest uppercase text-sm transition-all duration-300 shadow-[0_0_15px_rgba(0,212,255,0.1)] hover:shadow-[0_0_25px_rgba(0,212,255,0.3)] h-[50px] cursor-pointer' style={{ marginBottom: '20px' }}>
-                            Authenticate
-                        </button>
-                    </form>
-
-                    <div className="mt-8 flex items-center justify-center gap-4 text-xs" style={{ marginTop: '10px' }}>
-                        <Link to="/" className="text-gray-400 hover:text-[#00D4FF] transition-colors cursor-pointer">
-                            Return Home
-                        </Link>
-                        <span className="text-gray-600">|</span>
-                        <Link to="/login" className="text-gray-400 hover:text-[#00D4FF] transition-colors cursor-pointer">
-                            Login
-                        </Link>
-                    </div>
-                </div>
-            </div>
+          >
+            HAL
+          </div>
+          <h1 className="text-2xl font-bold text-[var(--text-primary)] tracking-tight">
+            Request Access
+          </h1>
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
+            Create an operator account to manage registers
+          </p>
         </div>
-    );
+
+        <form onSubmit={handleSignup} className="flex flex-col gap-4">
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
+              Username
+            </label>
+            <div className="relative">
+              <HiOutlineUser className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
+              <input
+                type="text"
+                placeholder="Choose username"
+                value={formData.username}
+                onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+                className="ui-input pl-10 pr-4 py-2.5 text-sm"
+                required
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
+              Password
+            </label>
+            <div className="relative">
+              <HiOutlineLockClosed className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="Create password"
+                value={formData.password}
+                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                className="ui-input pl-10 pr-10 py-2.5 text-sm"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((p) => !p)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+              >
+                {showPassword ? <HiOutlineEyeSlash className="w-4 h-4" /> : <HiOutlineEye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
+              Confirm Password
+            </label>
+            <div className="relative">
+              <HiOutlineLockClosed className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="Confirm password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className="ui-input pl-10 pr-4 py-2.5 text-sm"
+                required
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="mt-2 w-full py-3 rounded-xl text-sm font-semibold tracking-wider uppercase cursor-pointer disabled:opacity-50"
+            style={{
+              backgroundColor: "var(--accent)",
+              color: "var(--accent-contrast)",
+              boxShadow: "var(--shadow-glow)",
+            }}
+          >
+            {isSubmitting ? "Creating Account..." : "Create Account"}
+          </button>
+        </form>
+
+        <div className="mt-6 pt-5 border-t flex items-center justify-center gap-4 text-xs" style={{ borderColor: "var(--border-subtle)" }}>
+          <Link to="/" className="text-[var(--text-muted)] hover:text-[var(--accent)]">
+            Return Home
+          </Link>
+          <span className="text-[var(--text-disabled)]">|</span>
+          <Link to="/login" className="text-[var(--text-muted)] hover:text-[var(--accent)]">
+            Login
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
 };
 
 export default Signup;

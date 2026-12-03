@@ -1,20 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 
 <head>
   <meta charset="UTF-8" />
   <link rel="icon" type="image/png" href="./src/assets/favicon.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HAL-Online-Register</title>
+  <title>HAL Online Register — Command &amp; Telemetry Suite</title>
   <script>
     (function () {
       try {
         var stored = localStorage.getItem('theme');
-        // Always default to dark — ignore OS/browser preference
-        document.documentElement.setAttribute(
-          'data-theme',
-          stored === 'light' || stored === 'dark' ? stored : 'dark'
-        );
+        var active = stored === 'light' || stored === 'dark' ? stored : 'dark';
+        document.documentElement.setAttribute('data-theme', active);
+        document.documentElement.style.colorScheme = active;
       } catch (e) { }
     })();
   </script>

@@ -1,107 +1,221 @@
-import { useRegisterStore } from '../store/useRegisterStore';
-import { useEffect, useState } from 'react';
-import Loader from './Loader';
-import { useNavigate } from 'react-router-dom';
-import { FaTrash } from 'react-icons/fa';
-import toast from 'react-hot-toast';
+import { useRegisterStore } from "../store/useRegisterStore";
+import { useEffect, useState } from "react";
+import Loader from "./Loader";
+import { useNavigate, Link } from "react-router-dom";
+import { FaTrash } from "react-icons/fa";
+import { HiOutlineArrowRight, HiOutlineCalendar, HiOutlineClock, HiOutlineDocumentText, HiOutlinePlus } from "react-icons/hi2";
+import toast from "react-hot-toast";
 
-const Card = () => {
+const Card = ({ searchQuery = "" }) => {
+  const { getAllRegister, register, deleteRegister } = useRegisterStore();
+  const navigate = useNavigate();
+  const [deletingId, setDeletingId] = useState(null);
+  const [confirmId, setConfirmId] = useState(null);
 
-    const { getAllRegister, register, deleteRegister } = useRegisterStore();
-    const navigate = useNavigate();
-    const [deletingId, setDeletingId] = useState(null);
-    const [confirmId, setConfirmId] = useState(null);
+  useEffect(() => {
+    getAllRegister();
+  }, [getAllRegister]);
 
-    useEffect(() => {
-        getAllRegister();
-    }, [getAllRegister]);
-
-    if (!register || !Array.isArray(register)) {
-        return <Loader />;
-    }
-
-    const viewRegister = (id) => {
-        navigate(`/viewregister/${id}`);
-    }
-
-    const handleDelete = async (e, id, name) => {
-        e.stopPropagation();
-
-        if (confirmId !== id) {
-            setConfirmId(id);
-            return;
-        }
-
-        setDeletingId(id);
-        setConfirmId(null);
-        try {
-            await deleteRegister(id);
-            toast.success(`"${name}" and all its entries deleted`);
-        } catch (err) {
-            toast.error(err.response?.data?.message || 'Failed to delete register');
-        } finally {
-            setDeletingId(null);
-        }
-    };
-
-    const handleCancelConfirm = (e) => {
-        e.stopPropagation();
-        setConfirmId(null);
-    };
-
+  if (!register || !Array.isArray(register)) {
     return (
-        <>
-            {register.map((item) => (
-                <div
-                    className="group relative w-48 h-64 rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_0_30px_rgba(255,255,255,0.15)] cursor-pointer"
-                    onClick={() => viewRegister(item._id)}
-                    key={item._id}
-                >
-                    <div className="absolute w-32 h-32 bg-indigo-500/50 rounded-full blur-[40px] -left-8 -top-8 transition-transform duration-700 group-hover:translate-x-12 group-hover:translate-y-12"></div>
-                    <div className="absolute w-32 h-32 bg-purple-500/50 rounded-full blur-[40px] -right-8 -bottom-8 transition-transform duration-700 group-hover:-translate-x-12 group-hover:-translate-y-12"></div>
+      <div className="col-span-full py-20 flex justify-center">
+        <Loader />
+      </div>
+    );
+  }
 
-                    <div className="relative w-full h-full flex flex-col items-center justify-center bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 z-10 p-4 transition-colors duration-300 group-hover:bg-white/10 group-hover:border-white/30">
+  const filtered = register.filter((item) =>
+    (item.registerName || "").toLowerCase().includes(searchQuery.trim().toLowerCase())
+  );
 
-                        {/* Delete button - top right corner */}
-                        <div className="absolute top-3 right-3">
-                            {confirmId === item._id ? (
-                                <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-                                    <button
-                                        onClick={(e) => handleDelete(e, item._id, item.registerName)}
-                                        disabled={deletingId === item._id}
-                                        className="px-2 py-1 text-xs font-medium text-red-400 bg-red-500/20 border border-red-500/30 hover:bg-red-500/30 rounded transition-all duration-200 cursor-pointer disabled:opacity-50"
-                                    >
-                                        {deletingId === item._id ? '...' : 'Yes'}
-                                    </button>
-                                    <button
-                                        onClick={handleCancelConfirm}
-                                        className="px-2 py-1 text-xs font-medium text-gray-400 bg-white/10 border border-white/15 hover:bg-white/20 rounded transition-all duration-200 cursor-pointer"
-                                    >
-                                        No
-                                    </button>
-                                </div>
-                            ) : (
-                                <button
-                                    onClick={(e) => handleDelete(e, item._id, item.registerName)}
-                                    className="p-1.5 text-white/20 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all duration-200 cursor-pointer opacity-0 group-hover:opacity-100"
-                                    title="Delete register"
-                                >
-                                    <FaTrash size={12} />
-                                </button>
-                            )}
-                        </div>
+  const viewRegister = (id) => {
+    navigate(`/viewregister/${id}`);
+  };
 
-                        <h3 className="text-white font-bold text-xl drop-shadow-lg tracking-widest">
-                            {item.registerName}
-                        </h3>
-                        <div className="flex flex-col items-center gap-1 mt-auto w-full pt-3 border-t border-white/10 self-center">
-                            <p className="text-gray-300 text-xs font-medium">Created: <span className="text-white">{item.createdAt ? new Date(item.createdAt).toLocaleDateString() : "N/A"}</span></p>
-                            <p className="text-gray-400 text-xs font-medium">Updated: <span className="text-white">{item.updatedAt ? new Date(item.updatedAt).toLocaleDateString() : "N/A"}</span></p>
-                        </div>
-                    </div>
-                </div >))}
-        </>
-    )
-}
+  const handleDelete = async (e, id, name) => {
+    e.stopPropagation();
 
-export default Card
+    if (confirmId !== id) {
+      setConfirmId(id);
+      return;
+    }
+
+    setDeletingId(id);
+    setConfirmId(null);
+    try {
+      await deleteRegister(id);
+      toast.success(`"${name}" and all its entries deleted`);
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to delete register");
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const handleCancelConfirm = (e) => {
+    e.stopPropagation();
+    setConfirmId(null);
+  };
+
+  if (register.length === 0) {
+    return (
+      <div className="col-span-full">
+        <div className="glass-panel rounded-2xl p-12 flex flex-col items-center justify-center text-center max-w-md mx-auto">
+          <div
+            className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4 border"
+            style={{
+              backgroundColor: "var(--accent-dim)",
+              borderColor: "var(--accent-glow)",
+              color: "var(--accent)",
+            }}
+          >
+            <HiOutlineDocumentText className="w-7 h-7" />
+          </div>
+          <h3 className="text-lg font-bold text-[var(--text-primary)]">No registers yet</h3>
+          <p className="mt-1.5 text-sm text-[var(--text-muted)]">
+            Create your first custom digital register to start logging structured records.
+          </p>
+          <Link
+            to="/createregister"
+            className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold"
+            style={{
+              backgroundColor: "var(--accent)",
+              color: "var(--accent-contrast)",
+              boxShadow: "var(--shadow-glow)",
+            }}
+          >
+            <HiOutlinePlus className="w-4 h-4" />
+            Create First Register
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (filtered.length === 0) {
+    return (
+      <div className="col-span-full">
+        <div className="glass-panel rounded-2xl p-10 text-center max-w-md mx-auto">
+          <p className="text-sm font-medium text-[var(--text-secondary)]">
+            No registers match &ldquo;{searchQuery}&rdquo;
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {filtered.map((item) => {
+        const initial = (item.registerName || "R").charAt(0).toUpperCase();
+        const isConfirming = confirmId === item._id;
+
+        return (
+          <div
+            key={item._id}
+            onClick={() => viewRegister(item._id)}
+            className="group relative flex flex-col rounded-2xl p-5 glass-panel cursor-pointer transition-all duration-200 hover:-translate-y-1 hover:border-[var(--border-hover)]"
+          >
+            {/* Top Header Row */}
+            <div className="flex items-start justify-between gap-3 mb-4">
+              <div
+                className="w-11 h-11 rounded-xl flex items-center justify-center text-base font-bold shrink-0 border"
+                style={{
+                  backgroundColor: "var(--accent-dim)",
+                  borderColor: "var(--accent-glow)",
+                  color: "var(--accent)",
+                }}
+              >
+                {initial}
+              </div>
+
+              {/* Delete Action */}
+              <div onClick={(e) => e.stopPropagation()}>
+                {isConfirming ? (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={(e) => handleDelete(e, item._id, item.registerName)}
+                      disabled={deletingId === item._id}
+                      className="px-2.5 py-1 text-xs font-semibold rounded-lg cursor-pointer disabled:opacity-50"
+                      style={{
+                        color: "var(--danger)",
+                        backgroundColor: "var(--danger-dim)",
+                        border: "1px solid var(--danger)",
+                      }}
+                    >
+                      {deletingId === item._id ? "..." : "Delete"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleCancelConfirm}
+                      className="px-2.5 py-1 text-xs font-medium rounded-lg cursor-pointer border"
+                      style={{
+                        color: "var(--text-secondary)",
+                        backgroundColor: "var(--bg-surface)",
+                        borderColor: "var(--border-color)",
+                      }}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={(e) => handleDelete(e, item._id, item.registerName)}
+                    title="Delete register"
+                    aria-label={`Delete ${item.registerName}`}
+                    className="p-2 rounded-lg text-[var(--text-muted)] sm:opacity-0 sm:group-hover:opacity-100 hover:text-[var(--danger)] hover:bg-[var(--danger-dim)] transition-all cursor-pointer"
+                  >
+                    <FaTrash size={12} />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Register Name */}
+            <h3 className="text-lg font-bold text-[var(--text-primary)] tracking-tight break-words line-clamp-2 mb-4">
+              {item.registerName}
+            </h3>
+
+            {/* Metadata Rows */}
+            <div
+              className="mt-auto pt-4 border-t flex flex-col gap-2 text-xs"
+              style={{ borderColor: "var(--border-subtle)" }}
+            >
+              <div className="flex items-center justify-between text-[var(--text-muted)]">
+                <span className="inline-flex items-center gap-1.5">
+                  <HiOutlineCalendar className="w-3.5 h-3.5" />
+                  Created
+                </span>
+                <span className="font-medium text-[var(--text-secondary)] tabular-nums">
+                  {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : "N/A"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-[var(--text-muted)]">
+                <span className="inline-flex items-center gap-1.5">
+                  <HiOutlineClock className="w-3.5 h-3.5" />
+                  Updated
+                </span>
+                <span className="font-medium text-[var(--text-secondary)] tabular-nums">
+                  {item.updatedAt ? new Date(item.updatedAt).toLocaleDateString() : "N/A"}
+                </span>
+              </div>
+            </div>
+
+            {/* Footer Link Hint */}
+            <div
+              className="mt-4 pt-3 border-t flex items-center justify-between text-xs font-semibold"
+              style={{ borderColor: "var(--border-subtle)", color: "var(--accent)" }}
+            >
+              <span>Open Register</span>
+              <HiOutlineArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+            </div>
+          </div>
+        );
+      })}
+    </>
+  );
+};
+
+export default Card;

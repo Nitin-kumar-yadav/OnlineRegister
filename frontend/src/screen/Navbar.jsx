@@ -1,310 +1,321 @@
 import { Link, useLocation } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
 import { useFontSize } from "../context/FontSizeContext";
+import { useState } from "react";
+import { HiOutlineBars3, HiOutlineXMark, HiOutlineSun, HiOutlineMoon, HiOutlinePlus } from "react-icons/hi2";
 
 const Navbar = () => {
   const location = useLocation();
   const isHome = location.pathname === "/";
   const { theme, toggleTheme } = useTheme();
   const { fontSize, increase, decrease, reset, MIN_SIZE, MAX_SIZE } = useFontSize();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
-  // ── Navbar always uses its own dark palette, independent of page theme ──
-  const NAV = {
-    bg:          "rgba(15, 15, 20, 0.75)",
-    border:      "rgba(255, 255, 255, 0.12)",
-    borderHover: "rgba(255, 255, 255, 0.28)",
-    surface:     "rgba(255, 255, 255, 0.06)",
-    surfaceHov:  "rgba(255, 255, 255, 0.13)",
-    textPrimary: "#f0f0f5",
-    textSec:     "rgba(255, 255, 255, 0.65)",
-    textMuted:   "rgba(255, 255, 255, 0.38)",
-    glow:        "0 0 18px rgba(124, 106, 239, 0.32)",
-  };
+  const isActive = (path) => location.pathname === path;
 
-  const btnBase = {
-    border: `1px solid ${NAV.border}`,
-    backgroundColor: NAV.surface,
-    color: NAV.textPrimary,
-    cursor: "pointer",
-    borderRadius: "6px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    transition: "background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.15s ease",
-    fontFamily: "var(--font-inter)",
+  const scrollToSection = (id) => {
+    setMobileOpen(false);
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
-
-  const hoverOn = (e) => {
-    e.currentTarget.style.backgroundColor = NAV.surfaceHov;
-    e.currentTarget.style.borderColor = NAV.borderHover;
-    e.currentTarget.style.transform = "scale(1.08)";
-  };
-  const hoverOff = (e) => {
-    e.currentTarget.style.backgroundColor = NAV.surface;
-    e.currentTarget.style.borderColor = NAV.border;
-    e.currentTarget.style.transform = "scale(1)";
-  };
-
 
   return (
-    <nav
-      className="fixed top-8 left-1/2 -translate-x-1/2 z-50 w-[78%] h-14 flex flex-row justify-between items-center px-6 rounded-full backdrop-blur-lg"
-      style={{
-        backgroundColor: NAV.bg,
-        borderWidth: "1px",
-        borderStyle: "solid",
-        borderColor: NAV.border,
-        padding: "2rem",
-        boxShadow: "0 4px 30px rgba(0,0,0,0.45)",
-      }}
-    >
-      <ul
-        className="flex flex-row items-center gap-8 font-medium"
-        style={{ color: NAV.textSec }}
+    <header className="fixed top-4 inset-x-0 z-50 px-4 sm:px-6 pointer-events-none">
+      <nav
+        className="pointer-events-auto max-w-7xl mx-auto h-16 px-4 sm:px-6 rounded-2xl backdrop-blur-xl flex items-center justify-between gap-4"
+        style={{
+          backgroundColor: "var(--nav-bg)",
+          border: "1px solid var(--nav-border)",
+          boxShadow: "var(--shadow-md)",
+        }}
       >
-        <li>
+        {/* Left: Brand + Primary Links */}
+        <div className="flex items-center gap-6">
           <Link
             to="/"
-            className="transition-all"
-            style={{ color: NAV.textSec }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = NAV.textPrimary)}
-            onMouseLeave={(e) => (e.currentTarget.style.color = NAV.textSec)}
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            onClick={() => {
+              setMobileOpen(false);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl border transition-all hover:border-[var(--border-hover)]"
+            style={{
+              backgroundColor: "var(--bg-surface)",
+              borderColor: "var(--border-color)",
+            }}
           >
-            Command Home
+            <span
+              className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold tracking-wider"
+              style={{
+                backgroundColor: "var(--accent-dim)",
+                color: "var(--accent)",
+                border: "1px solid var(--accent-glow)",
+              }}
+            >
+              HAL
+            </span>
+            <div className="hidden sm:flex flex-col leading-none">
+              <span className="text-xs font-bold tracking-wide text-[var(--text-primary)]">
+                Online Register
+              </span>
+              <span className="text-[10px] font-medium text-[var(--text-muted)]">
+                Command Suite
+              </span>
+            </div>
           </Link>
-        </li>
-        {isHome && (
-          <>
+
+          {/* Desktop Navigation */}
+          <ul className="hidden md:flex items-center gap-1">
             <li>
+              <Link
+                to="/"
+                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                className="px-3.5 py-2 rounded-xl text-sm font-medium transition-colors"
+                style={{
+                  color: isActive("/") ? "var(--accent)" : "var(--text-secondary)",
+                  backgroundColor: isActive("/") ? "var(--accent-dim)" : "transparent",
+                }}
+              >
+                Home
+              </Link>
+            </li>
+            {isHome && (
+              <>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection("fleet")}
+                    className="px-3.5 py-2 rounded-xl text-sm font-medium cursor-pointer text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]"
+                  >
+                    Fleet
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection("imperatives")}
+                    className="px-3.5 py-2 rounded-xl text-sm font-medium cursor-pointer text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]"
+                  >
+                    Imperatives
+                  </button>
+                </li>
+              </>
+            )}
+            <li>
+              <Link
+                to="/dashboard"
+                className="px-3.5 py-2 rounded-xl text-sm font-medium transition-colors"
+                style={{
+                  color: isActive("/dashboard") ? "var(--accent)" : "var(--text-secondary)",
+                  backgroundColor: isActive("/dashboard") ? "var(--accent-dim)" : "transparent",
+                }}
+              >
+                Dashboard
+              </Link>
+            </li>
+          </ul>
+        </div>
+
+        {/* Right: Utilities + CTA */}
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          {/* Font Size Controls */}
+          <div
+            className="hidden sm:flex items-center rounded-xl overflow-hidden h-9"
+            style={{
+              backgroundColor: "var(--bg-surface)",
+              border: "1px solid var(--border-color)",
+            }}
+          >
+            <button
+              id="font-size-decrease-btn"
+              type="button"
+              onClick={decrease}
+              disabled={fontSize <= MIN_SIZE}
+              title="Decrease font size"
+              aria-label="Decrease font size"
+              className="px-2.5 h-full text-xs font-bold hover:bg-[var(--bg-surface-hover)] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer text-[var(--text-primary)]"
+            >
+              A−
+            </button>
+            <button
+              id="font-size-reset-btn"
+              type="button"
+              onClick={reset}
+              title="Reset font size (16px)"
+              aria-label="Reset font size"
+              className="px-2.5 h-full text-[11px] font-semibold border-x hover:bg-[var(--bg-surface-hover)] cursor-pointer text-[var(--text-muted)] hover:text-[var(--text-primary)] tabular-nums"
+              style={{ borderColor: "var(--border-color)" }}
+            >
+              {fontSize}px
+            </button>
+            <button
+              id="font-size-increase-btn"
+              type="button"
+              onClick={increase}
+              disabled={fontSize >= MAX_SIZE}
+              title="Increase font size"
+              aria-label="Increase font size"
+              className="px-2.5 h-full text-xs font-bold hover:bg-[var(--bg-surface-hover)] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer text-[var(--text-primary)]"
+            >
+              A+
+            </button>
+          </div>
+
+          {/* Theme Toggle Switch */}
+          <button
+            id="theme-toggle-btn"
+            type="button"
+            onClick={toggleTheme}
+            title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            aria-label={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            className="h-9 px-3 rounded-xl flex items-center gap-2 text-xs font-semibold cursor-pointer border hover:border-[var(--border-hover)]"
+            style={{
+              backgroundColor: "var(--bg-surface)",
+              borderColor: "var(--border-color)",
+              color: "var(--text-primary)",
+            }}
+          >
+            {theme === "dark" ? (
+              <>
+                <HiOutlineSun className="w-4 h-4 text-amber-400" />
+                <span className="hidden lg:inline">Light</span>
+              </>
+            ) : (
+              <>
+                <HiOutlineMoon className="w-4 h-4 text-[var(--accent)]" />
+                <span className="hidden lg:inline">Dark</span>
+              </>
+            )}
+          </button>
+
+          {/* Create Register CTA */}
+          <Link
+            to="/createregister"
+            className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 rounded-xl text-xs font-semibold tracking-wide uppercase shadow-sm hover:opacity-95 active:scale-[0.98]"
+            style={{
+              backgroundColor: "var(--accent)",
+              color: "var(--accent-contrast)",
+              boxShadow: "var(--shadow-glow)",
+            }}
+          >
+            <HiOutlinePlus className="w-4 h-4 stroke-[2.5]" />
+            <span>New Register</span>
+          </Link>
+
+          {/* Mobile Menu Toggle */}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label="Toggle navigation menu"
+            className="md:hidden h-9 w-9 rounded-xl flex items-center justify-center border cursor-pointer"
+            style={{
+              backgroundColor: "var(--bg-surface)",
+              borderColor: "var(--border-color)",
+              color: "var(--text-primary)",
+            }}
+          >
+            {mobileOpen ? <HiOutlineXMark className="w-5 h-5" /> : <HiOutlineBars3 className="w-5 h-5" />}
+          </button>
+        </div>
+      </nav>
+
+      {/* Mobile Dropdown Drawer */}
+      {mobileOpen && (
+        <div
+          className="pointer-events-auto md:hidden max-w-7xl mx-auto mt-2 p-4 rounded-2xl backdrop-blur-xl flex flex-col gap-2"
+          style={{
+            backgroundColor: "var(--nav-bg)",
+            border: "1px solid var(--nav-border)",
+            boxShadow: "var(--shadow-md)",
+          }}
+        >
+          <Link
+            to="/"
+            onClick={() => setMobileOpen(false)}
+            className="px-3.5 py-2.5 rounded-xl text-sm font-medium"
+            style={{
+              color: isActive("/") ? "var(--accent)" : "var(--text-primary)",
+              backgroundColor: isActive("/") ? "var(--accent-dim)" : "transparent",
+            }}
+          >
+            Home
+          </Link>
+          {isHome && (
+            <>
               <button
-                className="transition-all font-medium cursor-pointer bg-transparent border-none"
-                style={{ color: NAV.textSec, fontFamily: "var(--font-inter)" }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = NAV.textPrimary)}
-                onMouseLeave={(e) => (e.currentTarget.style.color = NAV.textSec)}
-                onClick={() =>
-                  document.getElementById("fleet")?.scrollIntoView({ behavior: "smooth" })
-                }
+                type="button"
+                onClick={() => scrollToSection("fleet")}
+                className="text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]"
               >
                 Fleet
               </button>
-            </li>
-            <li>
               <button
-                className="transition-all font-medium cursor-pointer bg-transparent border-none"
-                style={{ color: NAV.textSec, fontFamily: "var(--font-inter)" }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = NAV.textPrimary)}
-                onMouseLeave={(e) => (e.currentTarget.style.color = NAV.textSec)}
-                onClick={() =>
-                  document.getElementById("imperatives")?.scrollIntoView({ behavior: "smooth" })
-                }
+                type="button"
+                onClick={() => scrollToSection("imperatives")}
+                className="text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]"
               >
                 Imperatives
               </button>
-            </li>
-          </>
-        )}
-      </ul>
-
-      <div className="flex items-center gap-3">
-        {/* Font Size Controls */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "2px",
-            border: `1px solid ${NAV.border}`,
-            borderRadius: "8px",
-            overflow: "hidden",
-            backgroundColor: NAV.surface,
-          }}
-        >
-          {/* Decrease button */}
-          <button
-            id="font-size-decrease-btn"
-            onClick={decrease}
-            disabled={fontSize <= MIN_SIZE}
-            title="Decrease font size"
-            aria-label="Decrease font size"
-            style={{
-              ...btnBase,
-              width: "30px",
-              height: "30px",
-              border: "none",
-              borderRadius: "0",
-              fontSize: "15px",
-              fontWeight: "700",
-              opacity: fontSize <= MIN_SIZE ? 0.35 : 1,
-              cursor: fontSize <= MIN_SIZE ? "not-allowed" : "pointer",
-            }}
-            onMouseEnter={(e) => fontSize > MIN_SIZE && hoverOn(e)}
-            onMouseLeave={(e) => hoverOff(e)}
-          >
-            A−
-          </button>
-
-          {/* Size display — click to reset */}
-          <button
-            id="font-size-reset-btn"
-            onClick={reset}
-            title="Reset to default (16px)"
-            aria-label="Reset font size"
-            style={{
-              ...btnBase,
-              height: "30px",
-              padding: "0 8px",
-              border: "none",
-              borderLeft: `1px solid ${NAV.border}`,
-              borderRight: `1px solid ${NAV.border}`,
-              borderRadius: "0",
-              fontSize: "11px",
-              fontWeight: "600",
-              letterSpacing: "0.03em",
-              color: NAV.textMuted,
-              minWidth: "34px",
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = NAV.surfaceHov;
-              e.currentTarget.style.color = NAV.textPrimary;
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = NAV.surface;
-              e.currentTarget.style.color = NAV.textMuted;
-            }}
-          >
-            {fontSize}px
-          </button>
-
-          {/* Increase button */}
-          <button
-            id="font-size-increase-btn"
-            onClick={increase}
-            disabled={fontSize >= MAX_SIZE}
-            title="Increase font size"
-            aria-label="Increase font size"
-            style={{
-              ...btnBase,
-              width: "30px",
-              height: "30px",
-              border: "none",
-              borderRadius: "0",
-              fontSize: "13px",
-              fontWeight: "700",
-              opacity: fontSize >= MAX_SIZE ? 0.35 : 1,
-              cursor: fontSize >= MAX_SIZE ? "not-allowed" : "pointer",
-            }}
-            onMouseEnter={(e) => fontSize < MAX_SIZE && hoverOn(e)}
-            onMouseLeave={(e) => hoverOff(e)}
-          >
-            A+
-          </button>
-        </div>
-
-        {/* Theme Toggle Button */}
-        <button
-          id="theme-toggle-btn"
-          onClick={toggleTheme}
-          title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
-          aria-label={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
-          style={{
-            width: "38px",
-            height: "38px",
-            borderRadius: "50%",
-            border: `1px solid ${NAV.border}`,
-            backgroundColor: NAV.surface,
-            color: NAV.textPrimary,
-            cursor: "pointer",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            flexShrink: 0,
-            transition: "background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease",
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = NAV.surfaceHov;
-            e.currentTarget.style.borderColor = NAV.borderHover;
-            e.currentTarget.style.boxShadow = NAV.glow;
-            e.currentTarget.style.transform = "scale(1.1)";
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = NAV.surface;
-            e.currentTarget.style.borderColor = NAV.border;
-            e.currentTarget.style.boxShadow = "none";
-            e.currentTarget.style.transform = "scale(1)";
-          }}
-        >
-          {theme === "dark" ? (
-            /* Sun icon for dark mode (click to go light) */
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              style={{ transition: "transform 0.4s ease", transform: "rotate(0deg)" }}
-            >
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-            </svg>
-          ) : (
-            /* Moon icon for light mode (click to go dark) */
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="17"
-              height="17"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              style={{ transition: "transform 0.4s ease" }}
-            >
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-            </svg>
+            </>
           )}
-        </button>
-
-        <Link
-          to="/dashboard"
-          className="px-5 py-2 font-medium transition-colors"
-          style={{ color: NAV.textSec }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = NAV.textPrimary)}
-          onMouseLeave={(e) => (e.currentTarget.style.color = NAV.textSec)}
-        >
-          Dashboard
-        </Link>
-        <Link
-          to="/createregister"
-          className="px-6 py-2 rounded-full font-medium transition-all uppercase"
-          style={{
-            backgroundColor: NAV.surface,
-            borderWidth: "1px",
-            borderStyle: "solid",
-            borderColor: NAV.border,
-            color: NAV.textPrimary,
-            height: "35px",
-            width: "200px",
-            textAlign: "center",
-            paddingTop: "5px",
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = NAV.surfaceHov;
-            e.currentTarget.style.boxShadow = NAV.glow;
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = NAV.surface;
-            e.currentTarget.style.boxShadow = "none";
-          }}
-        >
-          Create Register
-        </Link>
-      </div>
-    </nav>
+          <Link
+            to="/dashboard"
+            onClick={() => setMobileOpen(false)}
+            className="px-3.5 py-2.5 rounded-xl text-sm font-medium"
+            style={{
+              color: isActive("/dashboard") ? "var(--accent)" : "var(--text-primary)",
+              backgroundColor: isActive("/dashboard") ? "var(--accent-dim)" : "transparent",
+            }}
+          >
+            Dashboard
+          </Link>
+          <div className="pt-2 mt-1 border-t flex items-center justify-between gap-3" style={{ borderColor: "var(--border-color)" }}>
+            <div
+              className="flex items-center rounded-xl overflow-hidden h-9"
+              style={{
+                backgroundColor: "var(--bg-surface)",
+                border: "1px solid var(--border-color)",
+              }}
+            >
+              <button
+                type="button"
+                onClick={decrease}
+                disabled={fontSize <= MIN_SIZE}
+                className="px-2.5 h-full text-xs font-bold disabled:opacity-35"
+              >
+                A−
+              </button>
+              <button
+                type="button"
+                onClick={reset}
+                className="px-2.5 h-full text-[11px] font-semibold border-x text-[var(--text-muted)]"
+                style={{ borderColor: "var(--border-color)" }}
+              >
+                {fontSize}px
+              </button>
+              <button
+                type="button"
+                onClick={increase}
+                disabled={fontSize >= MAX_SIZE}
+                className="px-2.5 h-full text-xs font-bold disabled:opacity-35"
+              >
+                A+
+              </button>
+            </div>
+            <Link
+              to="/createregister"
+              onClick={() => setMobileOpen(false)}
+              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl text-xs font-semibold uppercase"
+              style={{
+                backgroundColor: "var(--accent)",
+                color: "var(--accent-contrast)",
+              }}
+            >
+              <HiOutlinePlus className="w-4 h-4" />
+              New Register
+            </Link>
+          </div>
+        </div>
+      )}
+    </header>
   );
 };
 
