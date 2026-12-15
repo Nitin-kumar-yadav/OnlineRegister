@@ -4,11 +4,27 @@ import mongoose from "mongoose";
 
 export const createRegister = async (req, res) => {
     try {
-        const { registerName } = req.body;
-        if (!registerName) {
+        const { registerName, startSerialNumber } = req.body;
+        if (!registerName || !registerName.trim()) {
             return res.status(400).json({ message: "Register name is required" });
         }
-        const register = await Register.create({ registerName });
+
+        let startNum = 1;
+        if (startSerialNumber !== undefined && startSerialNumber !== null && startSerialNumber !== "") {
+            const parsed = Number(startSerialNumber);
+            if (!Number.isInteger(parsed) || parsed < 0) {
+                return res.status(400).json({
+                    message: "Starting serial number must be a non-negative whole number",
+                });
+            }
+            startNum = parsed;
+        }
+
+        const register = await Register.create({
+            registerName: registerName.trim(),
+            startSerialNumber: startNum,
+            nextSerialNumber: startNum,
+        });
         return res.status(201).json({ message: "Register created successfully", register });
     } catch (error) {
         console.log(error);
@@ -69,7 +85,9 @@ export const getFields = async (req, res) => {
             return res.status(400).json({ message: "Invalid register ID" });
         }
 
-        const register = await Register.findById(registerId).select("fields registerName");
+        const register = await Register.findById(registerId).select(
+            "fields registerName startSerialNumber nextSerialNumber"
+        );
         if (!register) {
             return res.status(404).json({ message: "Register not found" });
         }
@@ -182,8 +200,36 @@ export const addEntry = async (req, res) => {
 
         const systemIP = await getClientIp(req);
 
-        const newEntry = await Data.create({ registerId, data, systemIP });
-        return res.status(201).json({ message: "Entry added successfully", data: newEntry });
+        // Initialize nextSerialNumber for legacy registers if missing
+        if (register.nextSerialNumber === undefined || register.nextSerialNumber === null) {
+            const existingCount = await Data.countDocuments({ registerId });
+            const baseStart = register.startSerialNumber ?? 1;
+            await Register.updateOne(
+                {
+                    _id: registerId,
+                    $or: [
+                        { nextSerialNumber: { $exists: false } },
+                        { nextSerialNumber: null },
+                    ],
+                },
+                { $set: { startSerialNumber: baseStart, nextSerialNumber: baseStart + existingCount } }
+            );
+        }
+
+        // Atomically claim the current serial number and increment for the next entry
+        const updatedRegister = await Register.findByIdAndUpdate(
+            registerId,
+            { $inc: { nextSerialNumber: 1 } },
+            { new: false }
+        );
+        const serialNumber = updatedRegister?.nextSerialNumber ?? (register.startSerialNumber ?? 1);
+
+        const newEntry = await Data.create({ registerId, serialNumber, data, systemIP });
+        return res.status(201).json({
+            message: "Entry added successfully",
+            data: newEntry,
+            nextSerialNumber: serialNumber + 1,
+        });
     } catch (error) {
         console.log(error);
         return res.status(500).json({ message: "Internal server error" });
@@ -348,4 +394,4 @@ export const deleteRegister = async (req, res) => {
         console.log(error);
         return res.status(500).json({ message: "Internal server error" });
     }
-};
+};

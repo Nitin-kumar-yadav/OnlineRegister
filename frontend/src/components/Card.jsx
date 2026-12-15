@@ -1,16 +1,27 @@
 import { useRegisterStore } from "../store/useRegisterStore";
+import { useAuthStore } from "../store/useAuthStore";
 import { useEffect, useState } from "react";
 import Loader from "./Loader";
 import { useNavigate, Link } from "react-router-dom";
 import { FaTrash } from "react-icons/fa";
-import { HiOutlineArrowRight, HiOutlineCalendar, HiOutlineClock, HiOutlineDocumentText, HiOutlinePlus } from "react-icons/hi2";
+import {
+  HiOutlineArrowRight,
+  HiOutlineCalendar,
+  HiOutlineClock,
+  HiOutlineDocumentText,
+  HiOutlineHashtag,
+  HiOutlinePlus,
+} from "react-icons/hi2";
 import toast from "react-hot-toast";
 
 const Card = ({ searchQuery = "" }) => {
   const { getAllRegister, register, deleteRegister } = useRegisterStore();
+  const { authUser } = useAuthStore();
   const navigate = useNavigate();
   const [deletingId, setDeletingId] = useState(null);
   const [confirmId, setConfirmId] = useState(null);
+
+  const isAdmin = authUser?.role === "admin";
 
   useEffect(() => {
     getAllRegister();
@@ -34,6 +45,11 @@ const Card = ({ searchQuery = "" }) => {
 
   const handleDelete = async (e, id, name) => {
     e.stopPropagation();
+
+    if (!isAdmin) {
+      toast.error("Only Admin can delete registers");
+      return;
+    }
 
     if (confirmId !== id) {
       setConfirmId(id);
@@ -109,6 +125,8 @@ const Card = ({ searchQuery = "" }) => {
       {filtered.map((item) => {
         const initial = (item.registerName || "R").charAt(0).toUpperCase();
         const isConfirming = confirmId === item._id;
+        const startSerial = item.startSerialNumber ?? 1;
+        const nextSerial = item.nextSerialNumber ?? startSerial;
 
         return (
           <div
@@ -129,48 +147,50 @@ const Card = ({ searchQuery = "" }) => {
                 {initial}
               </div>
 
-              {/* Delete Action */}
-              <div onClick={(e) => e.stopPropagation()}>
-                {isConfirming ? (
-                  <div className="flex items-center gap-1.5">
+              {/* Delete Action — Admin Only */}
+              {isAdmin && (
+                <div onClick={(e) => e.stopPropagation()}>
+                  {isConfirming ? (
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={(e) => handleDelete(e, item._id, item.registerName)}
+                        disabled={deletingId === item._id}
+                        className="px-2.5 py-1 text-xs font-semibold rounded-lg cursor-pointer disabled:opacity-50"
+                        style={{
+                          color: "var(--danger)",
+                          backgroundColor: "var(--danger-dim)",
+                          border: "1px solid var(--danger)",
+                        }}
+                      >
+                        {deletingId === item._id ? "..." : "Delete"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleCancelConfirm}
+                        className="px-2.5 py-1 text-xs font-medium rounded-lg cursor-pointer border"
+                        style={{
+                          color: "var(--text-secondary)",
+                          backgroundColor: "var(--bg-surface)",
+                          borderColor: "var(--border-color)",
+                        }}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
                     <button
                       type="button"
                       onClick={(e) => handleDelete(e, item._id, item.registerName)}
-                      disabled={deletingId === item._id}
-                      className="px-2.5 py-1 text-xs font-semibold rounded-lg cursor-pointer disabled:opacity-50"
-                      style={{
-                        color: "var(--danger)",
-                        backgroundColor: "var(--danger-dim)",
-                        border: "1px solid var(--danger)",
-                      }}
+                      title="Delete register (Admin)"
+                      aria-label={`Delete ${item.registerName}`}
+                      className="p-2 rounded-lg text-[var(--text-muted)] sm:opacity-0 sm:group-hover:opacity-100 hover:text-[var(--danger)] hover:bg-[var(--danger-dim)] transition-all cursor-pointer"
                     >
-                      {deletingId === item._id ? "..." : "Delete"}
+                      <FaTrash size={12} />
                     </button>
-                    <button
-                      type="button"
-                      onClick={handleCancelConfirm}
-                      className="px-2.5 py-1 text-xs font-medium rounded-lg cursor-pointer border"
-                      style={{
-                        color: "var(--text-secondary)",
-                        backgroundColor: "var(--bg-surface)",
-                        borderColor: "var(--border-color)",
-                      }}
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={(e) => handleDelete(e, item._id, item.registerName)}
-                    title="Delete register"
-                    aria-label={`Delete ${item.registerName}`}
-                    className="p-2 rounded-lg text-[var(--text-muted)] sm:opacity-0 sm:group-hover:opacity-100 hover:text-[var(--danger)] hover:bg-[var(--danger-dim)] transition-all cursor-pointer"
-                  >
-                    <FaTrash size={12} />
-                  </button>
-                )}
-              </div>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Register Name */}
@@ -183,6 +203,24 @@ const Card = ({ searchQuery = "" }) => {
               className="mt-auto pt-4 border-t flex flex-col gap-2 text-xs"
               style={{ borderColor: "var(--border-subtle)" }}
             >
+              <div className="flex items-center justify-between text-[var(--text-muted)]">
+                <span className="inline-flex items-center gap-1.5">
+                  <HiOutlineHashtag className="w-3.5 h-3.5" />
+                  Start S.No
+                </span>
+                <span className="font-mono font-semibold tabular-nums text-[var(--text-secondary)]">
+                  #{startSerial}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-[var(--text-muted)]">
+                <span className="inline-flex items-center gap-1.5">
+                  <HiOutlineHashtag className="w-3.5 h-3.5" />
+                  Next S.No
+                </span>
+                <span className="font-mono font-semibold tabular-nums" style={{ color: "var(--accent)" }}>
+                  #{nextSerial}
+                </span>
+              </div>
               <div className="flex items-center justify-between text-[var(--text-muted)]">
                 <span className="inline-flex items-center gap-1.5">
                   <HiOutlineCalendar className="w-3.5 h-3.5" />

@@ -2,12 +2,21 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import Card from "../components/Card";
 import { useRegisterStore } from "../store/useRegisterStore";
-import { HiOutlineMagnifyingGlass, HiOutlinePlus, HiOutlineFolderOpen } from "react-icons/hi2";
+import { useAuthStore } from "../store/useAuthStore";
+import {
+  HiOutlineMagnifyingGlass,
+  HiOutlinePlus,
+  HiOutlineFolderOpen,
+  HiOutlineShieldCheck,
+  HiOutlineLockClosed,
+} from "react-icons/hi2";
 
 const Dashboard = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const { register } = useRegisterStore();
+  const { authUser } = useAuthStore();
   const totalCount = Array.isArray(register) ? register.length : 0;
+  const isAdmin = authUser?.role === "admin";
 
   return (
     <div className="min-h-screen w-full pt-28 pb-20 px-4 sm:px-6 lg:px-8">
@@ -15,17 +24,47 @@ const Dashboard = () => {
         {/* Top Command Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
           <div>
-            <div
-              className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold tracking-[0.18em] uppercase mb-3 border"
-              style={{
-                backgroundColor: "var(--accent-dim)",
-                borderColor: "var(--accent-glow)",
-                color: "var(--accent)",
-              }}
-            >
-              <HiOutlineFolderOpen className="w-3.5 h-3.5" />
-              <span>Workspace Directory</span>
+            <div className="flex flex-wrap items-center gap-2 mb-3">
+              <div
+                className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold tracking-[0.18em] uppercase border"
+                style={{
+                  backgroundColor: "var(--accent-dim)",
+                  borderColor: "var(--accent-glow)",
+                  color: "var(--accent)",
+                }}
+              >
+                <HiOutlineFolderOpen className="w-3.5 h-3.5" />
+                <span>Workspace Directory</span>
+              </div>
+
+              {isAdmin ? (
+                <span
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border"
+                  style={{
+                    backgroundColor: "var(--success-dim)",
+                    borderColor: "color-mix(in srgb, var(--success) 35%, transparent)",
+                    color: "var(--success)",
+                  }}
+                >
+                  <HiOutlineShieldCheck className="w-3.5 h-3.5" />
+                  Admin Mode · Delete Enabled
+                </span>
+              ) : (
+                <Link
+                  to="/login"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border hover:border-[var(--border-hover)]"
+                  style={{
+                    backgroundColor: "var(--bg-surface)",
+                    borderColor: "var(--border-color)",
+                    color: "var(--text-muted)",
+                  }}
+                >
+                  <HiOutlineLockClosed className="w-3.5 h-3.5" />
+                  Admin login to delete registers
+                </Link>
+              )}
             </div>
+
             <div className="flex items-center gap-3 flex-wrap">
               <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--text-primary)]">
                 My Registers

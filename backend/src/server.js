@@ -7,7 +7,8 @@ import express from "express";
 import cookieParser from "cookie-parser";
 import connectDB from "./connection/db.js";
 import registerRouter from "./routes/register.route.js";
-// import userRouter from "./routes/user.route.js";
+import userRouter from "./routes/user.route.js";
+import { seedAdmin } from "./lib/seedAdmin.js";
 import cors from "cors";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -29,7 +30,7 @@ const PORT = process.env.PORT || 3001;
 
 // API routes
 app.use("/api/register", registerRouter);
-// app.use("/api/user", userRouter);
+app.use("/api/user", userRouter);
 
 // Serve frontend static files in production
 if (process.env.NODE_ENV === "production") {
@@ -55,6 +56,7 @@ app.listen(PORT, async () => {
     try {
         console.log(`Server started at http://localhost:${PORT}`);
         await connectDB();
+        await seedAdmin();
     } catch (error) {
         console.log(`Failed to start server`, error);
         throw error;

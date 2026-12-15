@@ -1,25 +1,24 @@
 import express from "express";
 import {
-    createRegister,
-    getRegisters,
-    setFields,
-    getFields,
-    addEntry,
-    getEntries,
-    getAllEntries,
-    updateEntry,
-    deleteEntry,
-    deleteRegister
+  createRegister,
+  getRegisters,
+  setFields,
+  getFields,
+  addEntry,
+  getEntries,
+  getAllEntries,
+  updateEntry,
+  deleteEntry,
+  deleteRegister,
 } from "../controller/register.controller.js";
-// import { protectRoute } from "../middleware/auth.middleware.js"
+import { protectRoute, adminOnly } from "../middleware/auth.middleware.js";
 
 const router = express.Router();
 
 // Register routes
 router.post("/create", createRegister);
 router.get("/", getRegisters);
-router.delete("/:registerId", deleteRegister);
-
+router.delete("/:registerId", protectRoute, adminOnly, deleteRegister);
 
 router.post("/:registerId/fields", setFields);
 router.get("/:registerId/fields", getFields);
@@ -29,6 +28,5 @@ router.get("/:registerId/entries", getEntries);
 router.get("/:registerId/entries/all", getAllEntries);
 router.put("/entries/:id", updateEntry);
 router.delete("/entries/:id", deleteEntry);
-
 
 export default router;

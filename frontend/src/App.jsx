@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Route, Routes } from "react-router-dom";
 import Navbar from "./screen/Navbar";
 import Home from "./screen/Home";
@@ -9,8 +10,15 @@ import CreateRegister from "./components/CreateRegister";
 import ViewRegister from "./components/ViewRegister";
 import Login from "./screen/Login";
 import Signup from "./screen/Signup";
+import { useAuthStore } from "./store/useAuthStore";
 
 const App = () => {
+  const checkAuth = useAuthStore((state) => state.checkAuth);
+
+  useEffect(() => {
+    checkAuth();
+  }, [checkAuth]);
+
   return (
     <div className="min-h-screen flex flex-col bg-tech-grid text-[var(--text-primary)]">
       <Navbar />

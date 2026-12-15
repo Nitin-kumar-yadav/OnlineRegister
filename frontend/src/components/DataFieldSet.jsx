@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { FaBook, FaTrash, FaPlus } from "react-icons/fa";
+import { FaBook, FaTrash, FaPlus, FaHashtag } from "react-icons/fa";
 import { HiOutlineArrowLeft, HiOutlineTableCells, HiOutlineSparkles } from "react-icons/hi2";
 import toast from "react-hot-toast";
 import { useRegisterStore } from "../store/useRegisterStore";
@@ -16,6 +16,7 @@ const DataFieldSet = () => {
 
   const [fields, setFields] = useState([{ id: 1, name: "", type: "String" }]);
   const [registerName, setRegisterName] = useState("");
+  const [startSerialNumber, setStartSerialNumber] = useState("1");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const addField = (e) => {
@@ -49,6 +50,12 @@ const DataFieldSet = () => {
       return;
     }
 
+    const parsedSerial = startSerialNumber === "" ? 1 : Number(startSerialNumber);
+    if (!Number.isInteger(parsedSerial) || parsedSerial < 0) {
+      toast.error("Starting serial number must be a non-negative whole number");
+      return;
+    }
+
     const validFields = fields
       .map((f) => ({ ...f, name: f.name.trim() }))
       .filter((f) => f.name !== "");
@@ -60,7 +67,7 @@ const DataFieldSet = () => {
 
     setIsSubmitting(true);
     try {
-      const result = await CreateRegister(trimmedName);
+      const result = await CreateRegister(trimmedName, parsedSerial);
       if (result) {
         toast.success("Register created successfully");
       }
@@ -69,6 +76,7 @@ const DataFieldSet = () => {
         toast.success("Fields configured successfully");
       }
       setRegisterName("");
+      setStartSerialNumber("1");
       const resetId = nextIdRef.current++;
       setFields([{ id: resetId, name: "", type: "String" }]);
       navigate("/dashboard");
@@ -80,6 +88,12 @@ const DataFieldSet = () => {
   };
 
   const previewFields = fields.filter((f) => f.name.trim() !== "");
+  const previewStart =
+    startSerialNumber !== "" &&
+    Number.isInteger(Number(startSerialNumber)) &&
+    Number(startSerialNumber) >= 0
+      ? Number(startSerialNumber)
+      : 1;
 
   return (
     <div className="min-h-screen w-full pt-28 pb-16 px-4 sm:px-6 lg:px-8">
@@ -115,27 +129,55 @@ const DataFieldSet = () => {
                   Create New Register
                 </h1>
                 <p className="text-xs sm:text-sm text-[var(--text-muted)]">
-                  Define the register title and custom data columns.
+                  Define the register title, starting serial number, and custom columns.
                 </p>
               </div>
             </div>
 
-            {/* Register Name */}
-            <div className="mb-6">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">
-                Register Name
-              </label>
-              <div className="relative">
-                <FaBook className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
-                <input
-                  type="text"
-                  placeholder="e.g., Flight Maintenance Log"
-                  value={registerName}
-                  onChange={(e) => setRegisterName(e.target.value)}
-                  className="ui-input pl-10 pr-4 py-2.5 text-sm"
-                />
+            {/* Register Name & Starting Serial Number */}
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 mb-6">
+              <div className="sm:col-span-7">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">
+                  Register Name
+                </label>
+                <div className="relative">
+                  <FaBook className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
+                  <input
+                    type="text"
+                    placeholder="e.g., Flight Maintenance Log"
+                    value={registerName}
+                    onChange={(e) => setRegisterName(e.target.value)}
+                    className="ui-input pl-10 pr-4 py-2.5 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="sm:col-span-5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">
+                  Start Serial No.
+                </label>
+                <div className="relative">
+                  <FaHashtag className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    placeholder="1"
+                    value={startSerialNumber}
+                    onChange={(e) => setStartSerialNumber(e.target.value)}
+                    className="ui-input pl-9 pr-3 py-2.5 text-sm font-mono tabular-nums"
+                  />
+                </div>
               </div>
             </div>
+
+            <p className="text-xs text-[var(--text-muted)] -mt-3 mb-6">
+              Entries will automatically increment starting from{" "}
+              <span className="font-mono font-semibold" style={{ color: "var(--accent)" }}>
+                #{previewStart}
+              </span>{" "}
+              (#{previewStart}, #{previewStart + 1}, #{previewStart + 2}…).
+            </p>
 
             {/* Dynamic Fields */}
             <div className="mb-6">
@@ -267,18 +309,28 @@ const DataFieldSet = () => {
             </div>
 
             <div
-              className="rounded-xl p-4 border mb-4"
+              className="rounded-xl p-4 border mb-4 flex items-center justify-between gap-3"
               style={{
                 backgroundColor: "var(--bg-surface)",
                 borderColor: "var(--border-color)",
               }}
             >
-              <p className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-                Register Title
-              </p>
-              <p className="mt-1 text-base font-bold text-[var(--text-primary)] truncate">
-                {registerName.trim() || "Untitled Register"}
-              </p>
+              <div className="min-w-0">
+                <p className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                  Register Title
+                </p>
+                <p className="mt-1 text-base font-bold text-[var(--text-primary)] truncate">
+                  {registerName.trim() || "Untitled Register"}
+                </p>
+              </div>
+              <div className="text-right shrink-0">
+                <p className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                  Start S.No
+                </p>
+                <p className="mt-1 text-base font-mono font-bold" style={{ color: "var(--accent)" }}>
+                  #{previewStart}
+                </p>
+              </div>
             </div>
 
             <p className="text-xs font-semibold text-[var(--text-muted)] mb-2.5">
@@ -288,12 +340,12 @@ const DataFieldSet = () => {
               <span
                 className="px-2.5 py-1 rounded-lg text-xs font-mono border"
                 style={{
-                  backgroundColor: "var(--bg-surface)",
-                  borderColor: "var(--border-color)",
-                  color: "var(--text-muted)",
+                  backgroundColor: "var(--accent-dim)",
+                  borderColor: "var(--accent-glow)",
+                  color: "var(--accent)",
                 }}
               >
-                # S.No
+                S.No (#{previewStart}, #{previewStart + 1}…)
               </span>
 
               {previewFields.length === 0 ? (

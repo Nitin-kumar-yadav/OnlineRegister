@@ -97,6 +97,9 @@ const ViewRegister = () => {
 
   const fieldList = fields.fields || [];
   const registerName = fields.registerName || "Register";
+  const startSerialNumber = fields.startSerialNumber ?? 1;
+  const nextSerialNumber =
+    fields.nextSerialNumber ?? fields.startSerialNumber ?? totalEntries + 1;
 
   const handleInputChange = (fieldName, value) => {
     setFormData((prev) => ({ ...prev, [fieldName]: value }));
@@ -164,7 +167,7 @@ const ViewRegister = () => {
       }
 
       const rows = allEntries.map((entry, index) => {
-        const row = { "#": index + 1 };
+        const row = { "S.No": entry.serialNumber ?? index + 1 };
         fieldList.forEach((field) => {
           row[field.name] = entry.data?.[field.name] ?? "";
         });
@@ -237,9 +240,31 @@ const ViewRegister = () => {
                 {registerName.charAt(0).toUpperCase()}
               </div>
               <div>
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
-                  {registerName}
-                </h1>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+                    {registerName}
+                  </h1>
+                  <span
+                    className="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold border"
+                    style={{
+                      backgroundColor: "var(--bg-surface)",
+                      borderColor: "var(--border-color)",
+                      color: "var(--text-secondary)",
+                    }}
+                  >
+                    Start S.No #{startSerialNumber}
+                  </span>
+                  <span
+                    className="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold border"
+                    style={{
+                      backgroundColor: "var(--accent-dim)",
+                      borderColor: "var(--accent-glow)",
+                      color: "var(--accent)",
+                    }}
+                  >
+                    Next S.No #{nextSerialNumber}
+                  </span>
+                </div>
                 <p className="mt-1 text-sm text-[var(--text-muted)]">
                   {filterDate ? (
                     <>
@@ -377,7 +402,7 @@ const ViewRegister = () => {
                   borderColor: "var(--accent-glow)",
                 }}
               >
-                <div className="flex items-center justify-between gap-2 mb-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                   <div className="flex items-center gap-2.5">
                     <span
                       className="w-7 h-7 rounded-lg flex items-center justify-center"
@@ -392,12 +417,31 @@ const ViewRegister = () => {
                       className="text-xs font-bold tracking-wider uppercase"
                       style={{ color: "var(--accent)" }}
                     >
-                      New Entry
+                      New Entry · Assigned S.No #{nextSerialNumber}
                     </span>
                   </div>
                   <span className="text-xs text-[var(--text-muted)] hidden sm:inline">
-                    Press <kbd className="px-1.5 py-0.5 text-[10px] font-mono rounded border" style={{ borderColor: "var(--border-color)", backgroundColor: "var(--bg-surface)" }}>Enter</kbd> to submit ·{" "}
-                    <kbd className="px-1.5 py-0.5 text-[10px] font-mono rounded border" style={{ borderColor: "var(--border-color)", backgroundColor: "var(--bg-surface)" }}>Esc</kbd> to cancel
+                    Press{" "}
+                    <kbd
+                      className="px-1.5 py-0.5 text-[10px] font-mono rounded border"
+                      style={{
+                        borderColor: "var(--border-color)",
+                        backgroundColor: "var(--bg-surface)",
+                      }}
+                    >
+                      Enter
+                    </kbd>{" "}
+                    to submit ·{" "}
+                    <kbd
+                      className="px-1.5 py-0.5 text-[10px] font-mono rounded border"
+                      style={{
+                        borderColor: "var(--border-color)",
+                        backgroundColor: "var(--bg-surface)",
+                      }}
+                    >
+                      Esc
+                    </kbd>{" "}
+                    to cancel
                   </span>
                 </div>
 
@@ -578,105 +622,114 @@ const ViewRegister = () => {
                         </td>
                       </tr>
                     ) : (
-                      entries.map((entry, index) => (
-                        <tr
-                          key={entry._id}
-                          className="group/row relative transition-colors hover:bg-[var(--bg-table-row-hover)]"
-                          style={{ borderColor: "var(--border-subtle)" }}
-                        >
-                          <td className="relative px-5 py-3.5">
-                            <div
-                              className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-0 rounded-r-full transition-all duration-200 group-hover/row:h-6 opacity-0 group-hover/row:opacity-100"
-                              style={{ backgroundColor: "var(--accent)" }}
-                            />
-                            <span className="text-xs font-mono tabular-nums text-[var(--text-muted)]">
-                              {(currentPage - 1) * ENTRIES_PER_PAGE + index + 1}
-                            </span>
-                          </td>
+                      entries.map((entry, index) => {
+                        const serialDisplay =
+                          entry.serialNumber ??
+                          (currentPage - 1) * ENTRIES_PER_PAGE + index + 1;
 
-                          {fieldList.map((field) => {
-                            const rawValue = entry.data?.[field.name];
-                            const fullText = rawValue != null ? String(rawValue) : "";
-                            const displayText = truncateText(rawValue);
-                            const isTruncated = displayText !== fullText && displayText !== "—";
-
-                            return (
-                              <td
-                                key={field._id}
-                                className="px-5 py-3.5 text-sm text-[var(--text-primary)] max-w-[260px]"
-                                title={isTruncated ? fullText : undefined}
+                        return (
+                          <tr
+                            key={entry._id}
+                            className="group/row relative transition-colors hover:bg-[var(--bg-table-row-hover)]"
+                            style={{ borderColor: "var(--border-subtle)" }}
+                          >
+                            <td className="relative px-5 py-3.5">
+                              <div
+                                className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-0 rounded-r-full transition-all duration-200 group-hover/row:h-6 opacity-0 group-hover/row:opacity-100"
+                                style={{ backgroundColor: "var(--accent)" }}
+                              />
+                              <span
+                                className="text-xs font-mono font-semibold tabular-nums"
+                                style={{ color: "var(--accent)" }}
                               >
-                                <span
-                                  className={
-                                    isTruncated
-                                      ? "cursor-help border-b border-dotted border-[var(--text-muted)]"
-                                      : ""
-                                  }
+                                #{serialDisplay}
+                              </span>
+                            </td>
+
+                            {fieldList.map((field) => {
+                              const rawValue = entry.data?.[field.name];
+                              const fullText = rawValue != null ? String(rawValue) : "";
+                              const displayText = truncateText(rawValue);
+                              const isTruncated = displayText !== fullText && displayText !== "—";
+
+                              return (
+                                <td
+                                  key={field._id}
+                                  className="px-5 py-3.5 text-sm text-[var(--text-primary)] max-w-[260px]"
+                                  title={isTruncated ? fullText : undefined}
                                 >
-                                  {displayText}
-                                </span>
-                              </td>
-                            );
-                          })}
+                                  <span
+                                    className={
+                                      isTruncated
+                                        ? "cursor-help border-b border-dotted border-[var(--text-muted)]"
+                                        : ""
+                                    }
+                                  >
+                                    {displayText}
+                                  </span>
+                                </td>
+                              );
+                            })}
 
-                          <td className="px-5 py-3.5">
-                            <span
-                              className="inline-flex items-center px-2.5 py-1 text-xs font-mono rounded-lg border"
-                              style={{
-                                backgroundColor: "var(--bg-surface)",
-                                borderColor: "var(--border-color)",
-                                color: "var(--text-secondary)",
-                              }}
-                            >
-                              {entry.systemIP || "—"}
-                            </span>
-                          </td>
+                            <td className="px-5 py-3.5">
+                              <span
+                                className="inline-flex items-center px-2.5 py-1 text-xs font-mono rounded-lg border"
+                                style={{
+                                  backgroundColor: "var(--bg-surface)",
+                                  borderColor: "var(--border-color)",
+                                  color: "var(--text-secondary)",
+                                }}
+                              >
+                                {entry.systemIP || "—"}
+                              </span>
+                            </td>
 
-                          <td className="px-5 py-3.5 text-xs whitespace-nowrap text-[var(--text-muted)]">
-                            {entry.createdAt
-                              ? new Date(entry.createdAt).toLocaleString("en-US", {
-                                  month: "short",
-                                  day: "numeric",
-                                  year: "numeric",
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                })
-                              : "—"}
-                          </td>
+                            <td className="px-5 py-3.5 text-xs whitespace-nowrap text-[var(--text-muted)]">
+                              {entry.createdAt
+                                ? new Date(entry.createdAt).toLocaleString("en-US", {
+                                    month: "short",
+                                    day: "numeric",
+                                    year: "numeric",
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  })
+                                : "—"}
+                            </td>
 
-                          <td className="px-5 py-3.5 text-right">
-                            <button
-                              type="button"
-                              onClick={async () => {
-                                setDeletingId(entry._id);
-                                try {
-                                  await deleteEntry(entry._id, id);
-                                  toast.success("Entry deleted");
-                                } catch (err) {
-                                  toast.error(err.response?.data?.message || "Failed to delete");
-                                } finally {
-                                  setDeletingId(null);
-                                }
-                              }}
-                              disabled={deletingId === entry._id}
-                              aria-label="Delete entry"
-                              className="p-2 rounded-lg text-[var(--text-muted)] sm:opacity-0 sm:group-hover/row:opacity-100 hover:text-[var(--danger)] hover:bg-[var(--danger-dim)] transition-all cursor-pointer disabled:opacity-40"
-                            >
-                              {deletingId === entry._id ? (
-                                <span
-                                  className="w-3.5 h-3.5 rounded-full animate-spin block"
-                                  style={{
-                                    border: "2px solid var(--danger-dim)",
-                                    borderTopColor: "var(--danger)",
-                                  }}
-                                />
-                              ) : (
-                                <FaTrash size={12} />
-                              )}
-                            </button>
-                          </td>
-                        </tr>
-                      ))
+                            <td className="px-5 py-3.5 text-right">
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  setDeletingId(entry._id);
+                                  try {
+                                    await deleteEntry(entry._id, id);
+                                    toast.success("Entry deleted");
+                                  } catch (err) {
+                                    toast.error(err.response?.data?.message || "Failed to delete");
+                                  } finally {
+                                    setDeletingId(null);
+                                  }
+                                }}
+                                disabled={deletingId === entry._id}
+                                aria-label="Delete entry"
+                                className="p-2 rounded-lg text-[var(--text-muted)] sm:opacity-0 sm:group-hover/row:opacity-100 hover:text-[var(--danger)] hover:bg-[var(--danger-dim)] transition-all cursor-pointer disabled:opacity-40"
+                              >
+                                {deletingId === entry._id ? (
+                                  <span
+                                    className="w-3.5 h-3.5 rounded-full animate-spin block"
+                                    style={{
+                                      border: "2px solid var(--danger-dim)",
+                                      borderTopColor: "var(--danger)",
+                                    }}
+                                  />
+                                ) : (
+                                  <FaTrash size={12} />
+                                )}
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })
                     )}
                   </tbody>
                 </table>
