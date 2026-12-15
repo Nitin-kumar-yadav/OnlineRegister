@@ -122,6 +122,20 @@ const Navbar = () => {
                 Dashboard
               </Link>
             </li>
+            {isAdmin && (
+              <li>
+                <Link
+                  to="/admin/users"
+                  className="px-3.5 py-2 rounded-xl text-sm font-medium transition-colors"
+                  style={{
+                    color: isActive("/admin/users") ? "var(--accent)" : "var(--text-secondary)",
+                    backgroundColor: isActive("/admin/users") ? "var(--accent-dim)" : "transparent",
+                  }}
+                >
+                  Users
+                </Link>
+              </li>
+            )}
           </ul>
         </div>
 
@@ -336,6 +350,19 @@ const Navbar = () => {
           >
             Dashboard
           </Link>
+          {isAdmin && (
+            <Link
+              to="/admin/users"
+              onClick={() => setMobileOpen(false)}
+              className="px-3.5 py-2.5 rounded-xl text-sm font-medium"
+              style={{
+                color: isActive("/admin/users") ? "var(--accent)" : "var(--text-primary)",
+                backgroundColor: isActive("/admin/users") ? "var(--accent-dim)" : "transparent",
+              }}
+            >
+              Manage Users
+            </Link>
+          )}
           {authUser ? (
             <button
               type="button"

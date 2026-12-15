@@ -10,6 +10,7 @@ import CreateRegister from "./components/CreateRegister";
 import ViewRegister from "./components/ViewRegister";
 import Login from "./screen/Login";
 import Signup from "./screen/Signup";
+import AdminUsers from "./screen/AdminUsers";
 import { useAuthStore } from "./store/useAuthStore";
 
 const App = () => {
@@ -32,6 +33,7 @@ const App = () => {
           <Route path="/viewregister/:id" element={<ViewRegister />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
+          <Route path="/admin/users" element={<AdminUsers />} />
         </Routes>
       </div>
       <Toaster

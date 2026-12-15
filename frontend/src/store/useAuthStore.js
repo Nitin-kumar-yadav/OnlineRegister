@@ -22,6 +22,8 @@ export const useAuthStore = create((set) => ({
   authUser: getStoredUser(),
   isAuth: Boolean(getStoredUser()),
   isCheckingAuth: false,
+  users: [],
+  isLoadingUsers: false,
 
   checkAuth: async () => {
     set({ isCheckingAuth: true });
@@ -80,6 +82,33 @@ export const useAuthStore = create((set) => ({
     } catch (error) {
       toast.error(error.response?.data?.message || "Signup failed");
       return { success: false, message: error.response?.data?.message };
+    }
+  },
+
+  getAllUsers: async () => {
+    set({ isLoadingUsers: true });
+    try {
+      const response = await axios.get(`${BASE_URL}/api/user/all`);
+      set({ users: Array.isArray(response.data) ? response.data : [], isLoadingUsers: false });
+      return response.data;
+    } catch (error) {
+      set({ isLoadingUsers: false });
+      toast.error(error.response?.data?.message || "Failed to load users");
+      return [];
+    }
+  },
+
+  deleteUser: async (userId) => {
+    try {
+      await axios.delete(`${BASE_URL}/api/user/${userId}`);
+      set((state) => ({
+        users: state.users.filter((u) => u._id !== userId),
+      }));
+      toast.success("User deleted successfully");
+      return { success: true };
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to delete user");
+      return { success: false };
     }
   },
 }));

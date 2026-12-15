@@ -26,7 +26,7 @@ const protectRoute = async (req, res, next) => {
 const adminOnly = (req, res, next) => {
   if (!req.user || req.user.role !== "admin") {
     return res.status(403).json({
-      message: "Forbidden: Only Admin can delete registers",
+      message: "Forbidden: Admin access required",
     });
   }
   next();

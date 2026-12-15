@@ -9,6 +9,7 @@ import {
   HiOutlineFolderOpen,
   HiOutlineShieldCheck,
   HiOutlineLockClosed,
+  HiOutlineUsers,
 } from "react-icons/hi2";
 
 const Dashboard = () => {
@@ -17,6 +18,7 @@ const Dashboard = () => {
   const { authUser } = useAuthStore();
   const totalCount = Array.isArray(register) ? register.length : 0;
   const isLoggedIn = Boolean(authUser);
+  const isAdmin = authUser?.role === "admin";
 
   return (
     <div className="min-h-screen w-full pt-28 pb-20 px-4 sm:px-6 lg:px-8">
@@ -38,17 +40,33 @@ const Dashboard = () => {
               </div>
 
               {isLoggedIn ? (
-                <span
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border"
-                  style={{
-                    backgroundColor: "var(--success-dim)",
-                    borderColor: "color-mix(in srgb, var(--success) 35%, transparent)",
-                    color: "var(--success)",
-                  }}
-                >
-                  <HiOutlineShieldCheck className="w-3.5 h-3.5" />
-                  Signed in as {authUser.username} · Delete Enabled
-                </span>
+                <>
+                  <span
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border"
+                    style={{
+                      backgroundColor: "var(--success-dim)",
+                      borderColor: "color-mix(in srgb, var(--success) 35%, transparent)",
+                      color: "var(--success)",
+                    }}
+                  >
+                    <HiOutlineShieldCheck className="w-3.5 h-3.5" />
+                    Signed in as {authUser.username} · Delete Enabled
+                  </span>
+                  {isAdmin && (
+                    <Link
+                      to="/admin/users"
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border hover:border-[var(--border-hover)]"
+                      style={{
+                        backgroundColor: "var(--accent-dim)",
+                        borderColor: "var(--accent-glow)",
+                        color: "var(--accent)",
+                      }}
+                    >
+                      <HiOutlineUsers className="w-3.5 h-3.5" />
+                      Manage Users
+                    </Link>
+                  )}
+                </>
               ) : (
                 <Link
                   to="/login"
