@@ -26,9 +26,14 @@ export const useAuthStore = create((set) => ({
   checkAuth: async () => {
     set({ isCheckingAuth: true });
     try {
-      const response = await axios.get(`${BASE_URL}/api/user/checkAuth`);
-      set({ authUser: response.data, isAuth: true, isCheckingAuth: false });
-      localStorage.setItem("authUser", JSON.stringify(response.data));
+      const response = await axios.get(`${BASE_URL}/api/user/session`);
+      const user = response.data?.user || null;
+      set({ authUser: user, isAuth: Boolean(user), isCheckingAuth: false });
+      if (user) {
+        localStorage.setItem("authUser", JSON.stringify(user));
+      } else {
+        localStorage.removeItem("authUser");
+      }
     } catch {
       set({ authUser: null, isAuth: false, isCheckingAuth: false });
       localStorage.removeItem("authUser");

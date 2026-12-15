@@ -4,6 +4,7 @@ import {
   getRegisters,
   setFields,
   getFields,
+  updateSerialNumber,
   addEntry,
   getEntries,
   getAllEntries,
@@ -11,17 +12,18 @@ import {
   deleteEntry,
   deleteRegister,
 } from "../controller/register.controller.js";
-import { protectRoute, adminOnly } from "../middleware/auth.middleware.js";
+import { protectRoute } from "../middleware/auth.middleware.js";
 
 const router = express.Router();
 
 // Register routes
 router.post("/create", createRegister);
 router.get("/", getRegisters);
-router.delete("/:registerId", protectRoute, adminOnly, deleteRegister);
+router.delete("/:registerId", protectRoute, deleteRegister);
 
 router.post("/:registerId/fields", setFields);
 router.get("/:registerId/fields", getFields);
+router.patch("/:registerId/serial", updateSerialNumber);
 
 router.post("/:registerId/entries", addEntry);
 router.get("/:registerId/entries", getEntries);

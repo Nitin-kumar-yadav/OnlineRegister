@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 
 const Signup = () => {
   const navigate = useNavigate();
-  const { signup } = useAuthStore();
+  const { signup, logout, authUser } = useAuthStore();
 
   const [formData, setFormData] = useState({
     username: "",
@@ -18,13 +18,20 @@ const Signup = () => {
 
   const handleSignup = async (e) => {
     e.preventDefault();
+    if (!formData.username.trim()) {
+      toast.error("Username is required");
+      return;
+    }
     if (formData.password !== confirmPassword) {
       toast.error("Passwords do not match");
       return;
     }
     setIsSubmitting(true);
     try {
-      const res = await signup(formData);
+      const res = await signup({
+        username: formData.username.trim(),
+        password: formData.password,
+      });
       if (res?.success) {
         setFormData({ username: "", password: "" });
         setConfirmPassword("");
@@ -34,6 +41,44 @@ const Signup = () => {
       setIsSubmitting(false);
     }
   };
+
+  if (authUser) {
+    return (
+      <div className="min-h-screen w-full flex items-center justify-center pt-24 pb-12 px-4">
+        <div className="w-full max-w-md glass-panel rounded-2xl p-8 text-center">
+          <h1 className="text-xl font-bold text-[var(--text-primary)]">
+            Already signed in as {authUser.username}
+          </h1>
+          <p className="mt-1.5 text-sm text-[var(--text-muted)]">
+            Role: {authUser.role === "admin" ? "Admin" : "Operator"}
+          </p>
+          <div className="mt-6 flex flex-col gap-2.5">
+            <Link
+              to="/dashboard"
+              className="w-full py-2.5 rounded-xl text-sm font-semibold"
+              style={{
+                backgroundColor: "var(--accent)",
+                color: "var(--accent-contrast)",
+              }}
+            >
+              Go to Dashboard
+            </Link>
+            <button
+              type="button"
+              onClick={logout}
+              className="w-full py-2.5 rounded-xl text-sm font-semibold border cursor-pointer text-[var(--text-secondary)] hover:text-[var(--danger)] hover:border-[var(--danger)]"
+              style={{
+                backgroundColor: "var(--bg-surface)",
+                borderColor: "var(--border-color)",
+              }}
+            >
+              Logout
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center pt-24 pb-12 px-4">

@@ -50,6 +50,23 @@ export const useRegisterStore = create((set, get) => ({
     set({ fields: response.data });
   },
 
+  updateSerialNumber: async (registerId, startSerialNumber) => {
+    const response = await axios.patch(`${BASE_URL}/api/register/${registerId}/serial`, {
+      startSerialNumber,
+    });
+    const currentFields = get().fields;
+    if (currentFields) {
+      set({
+        fields: {
+          ...currentFields,
+          startSerialNumber: response.data.startSerialNumber,
+          nextSerialNumber: response.data.nextSerialNumber,
+        },
+      });
+    }
+    return response.data;
+  },
+
   getEntries: async (registerId, { page = 1, limit = 20, date = "" } = {}) => {
     const params = new URLSearchParams();
     params.set("page", page);

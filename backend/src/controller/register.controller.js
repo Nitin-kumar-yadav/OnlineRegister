@@ -99,6 +99,51 @@ export const getFields = async (req, res) => {
     }
 };
 
+export const updateSerialNumber = async (req, res) => {
+    try {
+        const { registerId } = req.params;
+        const { startSerialNumber } = req.body;
+
+        if (!mongoose.Types.ObjectId.isValid(registerId)) {
+            return res.status(400).json({ message: "Invalid register ID" });
+        }
+
+        const parsed = Number(startSerialNumber);
+        if (
+            startSerialNumber === undefined ||
+            startSerialNumber === null ||
+            startSerialNumber === "" ||
+            !Number.isInteger(parsed) ||
+            parsed < 0
+        ) {
+            return res.status(400).json({
+                message: "Serial number must be a non-negative whole number",
+            });
+        }
+
+        const register = await Register.findById(registerId);
+        if (!register) {
+            return res.status(404).json({ message: "Register not found" });
+        }
+
+        const entryCount = await Data.countDocuments({ registerId });
+        if (entryCount === 0) {
+            register.startSerialNumber = parsed;
+        }
+        register.nextSerialNumber = parsed;
+        await register.save();
+
+        return res.status(200).json({
+            message: "Serial number updated successfully",
+            startSerialNumber: register.startSerialNumber,
+            nextSerialNumber: register.nextSerialNumber,
+        });
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+};
+
 
 // Helper to check if an IP is private/local
 const isPrivateIp = (ip) => {

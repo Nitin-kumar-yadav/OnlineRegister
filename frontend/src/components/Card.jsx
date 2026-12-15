@@ -21,7 +21,7 @@ const Card = ({ searchQuery = "" }) => {
   const [deletingId, setDeletingId] = useState(null);
   const [confirmId, setConfirmId] = useState(null);
 
-  const isAdmin = authUser?.role === "admin";
+  const isLoggedIn = Boolean(authUser);
 
   useEffect(() => {
     getAllRegister();
@@ -46,8 +46,8 @@ const Card = ({ searchQuery = "" }) => {
   const handleDelete = async (e, id, name) => {
     e.stopPropagation();
 
-    if (!isAdmin) {
-      toast.error("Only Admin can delete registers");
+    if (!isLoggedIn) {
+      toast.error("Please log in to delete registers");
       return;
     }
 
@@ -147,8 +147,8 @@ const Card = ({ searchQuery = "" }) => {
                 {initial}
               </div>
 
-              {/* Delete Action — Admin Only */}
-              {isAdmin && (
+              {/* Delete Action — Logged-in Users Only */}
+              {isLoggedIn && (
                 <div onClick={(e) => e.stopPropagation()}>
                   {isConfirming ? (
                     <div className="flex items-center gap-1.5">
@@ -182,7 +182,7 @@ const Card = ({ searchQuery = "" }) => {
                     <button
                       type="button"
                       onClick={(e) => handleDelete(e, item._id, item.registerName)}
-                      title="Delete register (Admin)"
+                      title="Delete register"
                       aria-label={`Delete ${item.registerName}`}
                       className="p-2 rounded-lg text-[var(--text-muted)] sm:opacity-0 sm:group-hover:opacity-100 hover:text-[var(--danger)] hover:bg-[var(--danger-dim)] transition-all cursor-pointer"
                     >

@@ -11,7 +11,7 @@ import { useAuthStore } from "../store/useAuthStore";
 
 const Login = () => {
   const navigate = useNavigate();
-  const { login } = useAuthStore();
+  const { login, logout, authUser } = useAuthStore();
 
   const [formData, setFormData] = useState({
     username: "",
@@ -32,6 +32,57 @@ const Login = () => {
       setIsSubmitting(false);
     }
   };
+
+  if (authUser) {
+    const isAdmin = authUser.role === "admin";
+    return (
+      <div className="min-h-screen w-full flex items-center justify-center pt-24 pb-12 px-4">
+        <div className="w-full max-w-md glass-panel rounded-2xl p-8 text-center">
+          <div
+            className="w-12 h-12 rounded-xl mx-auto flex items-center justify-center mb-4 border"
+            style={{
+              backgroundColor: isAdmin ? "var(--success-dim)" : "var(--accent-dim)",
+              borderColor: isAdmin
+                ? "color-mix(in srgb, var(--success) 35%, transparent)"
+                : "var(--accent-glow)",
+              color: isAdmin ? "var(--success)" : "var(--accent)",
+            }}
+          >
+            <HiOutlineShieldCheck className="w-6 h-6" />
+          </div>
+          <h1 className="text-xl font-bold text-[var(--text-primary)]">
+            Signed in as {authUser.username}
+          </h1>
+          <p className="mt-1.5 text-sm text-[var(--text-muted)]">
+            You are signed in and can manage and delete registers.
+          </p>
+          <div className="mt-6 flex flex-col gap-2.5">
+            <Link
+              to="/dashboard"
+              className="w-full py-2.5 rounded-xl text-sm font-semibold"
+              style={{
+                backgroundColor: "var(--accent)",
+                color: "var(--accent-contrast)",
+              }}
+            >
+              Go to Dashboard
+            </Link>
+            <button
+              type="button"
+              onClick={logout}
+              className="w-full py-2.5 rounded-xl text-sm font-semibold border cursor-pointer text-[var(--text-secondary)] hover:text-[var(--danger)] hover:border-[var(--danger)]"
+              style={{
+                backgroundColor: "var(--bg-surface)",
+                borderColor: "var(--border-color)",
+              }}
+            >
+              Switch Account (Logout)
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center pt-24 pb-12 px-4">
@@ -57,10 +108,10 @@ const Login = () => {
             HAL
           </div>
           <h1 className="text-2xl font-bold text-[var(--text-primary)] tracking-tight">
-            Admin &amp; Operator Login
+            Account Login
           </h1>
           <p className="mt-1.5 text-sm text-[var(--text-muted)]">
-            Sign in with Admin credentials to manage and delete registers
+            Sign in to manage and delete registers
           </p>
         </div>
 
@@ -73,7 +124,7 @@ const Login = () => {
           }}
         >
           <HiOutlineShieldCheck className="w-4 h-4 shrink-0" style={{ color: "var(--accent)" }} />
-          <span>Register deletion is restricted to Admin accounts only.</span>
+          <span>Register deletion is restricted to logged-in users.</span>
         </div>
 
         <form onSubmit={handleLogin} className="flex flex-col gap-4">

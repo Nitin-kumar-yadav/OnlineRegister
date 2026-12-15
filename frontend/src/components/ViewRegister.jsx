@@ -16,7 +16,7 @@ import {
   FaGlobe,
   FaClock,
 } from "react-icons/fa";
-import { HiOutlineArrowLeft } from "react-icons/hi2";
+import { HiOutlineArrowLeft, HiOutlinePencilSquare, HiOutlineCheck } from "react-icons/hi2";
 import * as XLSX from "xlsx";
 
 const ENTRIES_PER_PAGE = 20;
@@ -39,6 +39,7 @@ const ViewRegister = () => {
     totalPages,
     currentPage,
     getFields,
+    updateSerialNumber,
     getEntries,
     getEntriesForExport,
     addEntry,
@@ -51,6 +52,9 @@ const ViewRegister = () => {
   const [filterDate, setFilterDate] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [showAddRow, setShowAddRow] = useState(false);
+  const [editingSerial, setEditingSerial] = useState(false);
+  const [serialInput, setSerialInput] = useState("");
+  const [isSavingSerial, setIsSavingSerial] = useState(false);
 
   const { theme } = useTheme();
 
@@ -100,6 +104,24 @@ const ViewRegister = () => {
   const startSerialNumber = fields.startSerialNumber ?? 1;
   const nextSerialNumber =
     fields.nextSerialNumber ?? fields.startSerialNumber ?? totalEntries + 1;
+
+  const handleSaveSerial = async () => {
+    const parsed = Number(serialInput);
+    if (serialInput === "" || !Number.isInteger(parsed) || parsed < 0) {
+      toast.error("Enter a valid non-negative whole number");
+      return;
+    }
+    setIsSavingSerial(true);
+    try {
+      await updateSerialNumber(id, parsed);
+      toast.success(`Next serial number set to #${parsed}`);
+      setEditingSerial(false);
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to update serial number");
+    } finally {
+      setIsSavingSerial(false);
+    }
+  };
 
   const handleInputChange = (fieldName, value) => {
     setFormData((prev) => ({ ...prev, [fieldName]: value }));
@@ -264,6 +286,65 @@ const ViewRegister = () => {
                   >
                     Next S.No #{nextSerialNumber}
                   </span>
+                  {editingSerial ? (
+                    <div className="inline-flex items-center gap-1.5">
+                      <input
+                        type="number"
+                        min="0"
+                        step="1"
+                        value={serialInput}
+                        onChange={(e) => setSerialInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") handleSaveSerial();
+                          if (e.key === "Escape") setEditingSerial(false);
+                        }}
+                        placeholder={String(nextSerialNumber)}
+                        className="ui-input w-24 px-2.5 py-1 text-xs font-mono tabular-nums"
+                        autoFocus
+                      />
+                      <button
+                        type="button"
+                        onClick={handleSaveSerial}
+                        disabled={isSavingSerial}
+                        title="Save starting/next serial number"
+                        className="p-1.5 rounded-lg cursor-pointer disabled:opacity-50"
+                        style={{
+                          backgroundColor: "var(--accent)",
+                          color: "var(--accent-contrast)",
+                        }}
+                      >
+                        <HiOutlineCheck className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingSerial(false)}
+                        className="p-1.5 rounded-lg border cursor-pointer text-[var(--text-muted)]"
+                        style={{
+                          backgroundColor: "var(--bg-surface)",
+                          borderColor: "var(--border-color)",
+                        }}
+                      >
+                        <FaTimes size={10} />
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSerialInput(String(nextSerialNumber));
+                        setEditingSerial(true);
+                      }}
+                      title="Change starting / next serial number"
+                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border cursor-pointer hover:border-[var(--border-hover)] text-[var(--text-muted)] hover:text-[var(--accent)]"
+                      style={{
+                        backgroundColor: "var(--bg-surface)",
+                        borderColor: "var(--border-color)",
+                      }}
+                    >
+                      <HiOutlinePencilSquare className="w-3.5 h-3.5" />
+                      <span>Set S.No</span>
+                    </button>
+                  )}
                 </div>
                 <p className="mt-1 text-sm text-[var(--text-muted)]">
                   {filterDate ? (
