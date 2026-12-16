@@ -125,8 +125,8 @@ const Card = ({ searchQuery = "" }) => {
       {filtered.map((item) => {
         const initial = (item.registerName || "R").charAt(0).toUpperCase();
         const isConfirming = confirmId === item._id;
-        const startSerial = item.startSerialNumber ?? 1;
-        const nextSerial = item.nextSerialNumber ?? startSerial;
+        const startLetter = item.startLetterNumber ?? item.startSerialNumber ?? 1;
+        const nextLetter = item.nextLetterNumber ?? item.nextSerialNumber ?? startLetter;
 
         return (
           <div
@@ -206,19 +206,19 @@ const Card = ({ searchQuery = "" }) => {
               <div className="flex items-center justify-between text-[var(--text-muted)]">
                 <span className="inline-flex items-center gap-1.5">
                   <HiOutlineHashtag className="w-3.5 h-3.5" />
-                  Start S.No
+                  Start Letter No.
                 </span>
                 <span className="font-mono font-semibold tabular-nums text-[var(--text-secondary)]">
-                  #{startSerial}
+                  #{startLetter}
                 </span>
               </div>
               <div className="flex items-center justify-between text-[var(--text-muted)]">
                 <span className="inline-flex items-center gap-1.5">
                   <HiOutlineHashtag className="w-3.5 h-3.5" />
-                  Next S.No
+                  Next Letter No.
                 </span>
                 <span className="font-mono font-semibold tabular-nums" style={{ color: "var(--accent)" }}>
-                  #{nextSerial}
+                  #{nextLetter}
                 </span>
               </div>
               <div className="flex items-center justify-between text-[var(--text-muted)]">

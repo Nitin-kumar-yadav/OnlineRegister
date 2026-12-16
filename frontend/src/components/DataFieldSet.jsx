@@ -16,7 +16,7 @@ const DataFieldSet = () => {
 
   const [fields, setFields] = useState([{ id: 1, name: "", type: "String" }]);
   const [registerName, setRegisterName] = useState("");
-  const [startSerialNumber, setStartSerialNumber] = useState("1");
+  const [startLetterNumber, setStartLetterNumber] = useState("1");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const addField = (e) => {
@@ -50,9 +50,9 @@ const DataFieldSet = () => {
       return;
     }
 
-    const parsedSerial = startSerialNumber === "" ? 1 : Number(startSerialNumber);
-    if (!Number.isInteger(parsedSerial) || parsedSerial < 0) {
-      toast.error("Starting serial number must be a non-negative whole number");
+    const parsedLetterNo = startLetterNumber === "" ? 1 : Number(startLetterNumber);
+    if (!Number.isInteger(parsedLetterNo) || parsedLetterNo < 0) {
+      toast.error("Starting letter number must be a non-negative whole number");
       return;
     }
 
@@ -67,7 +67,7 @@ const DataFieldSet = () => {
 
     setIsSubmitting(true);
     try {
-      const result = await CreateRegister(trimmedName, parsedSerial);
+      const result = await CreateRegister(trimmedName, parsedLetterNo);
       if (result) {
         toast.success("Register created successfully");
       }
@@ -76,7 +76,7 @@ const DataFieldSet = () => {
         toast.success("Fields configured successfully");
       }
       setRegisterName("");
-      setStartSerialNumber("1");
+      setStartLetterNumber("1");
       const resetId = nextIdRef.current++;
       setFields([{ id: resetId, name: "", type: "String" }]);
       navigate("/dashboard");
@@ -89,10 +89,10 @@ const DataFieldSet = () => {
 
   const previewFields = fields.filter((f) => f.name.trim() !== "");
   const previewStart =
-    startSerialNumber !== "" &&
-    Number.isInteger(Number(startSerialNumber)) &&
-    Number(startSerialNumber) >= 0
-      ? Number(startSerialNumber)
+    startLetterNumber !== "" &&
+    Number.isInteger(Number(startLetterNumber)) &&
+    Number(startLetterNumber) >= 0
+      ? Number(startLetterNumber)
       : 1;
 
   return (
@@ -129,12 +129,12 @@ const DataFieldSet = () => {
                   Create New Register
                 </h1>
                 <p className="text-xs sm:text-sm text-[var(--text-muted)]">
-                  Define the register title, starting serial number, and custom columns.
+                  Define the register title, starting letter number, and custom columns.
                 </p>
               </div>
             </div>
 
-            {/* Register Name & Starting Serial Number */}
+            {/* Register Name & Starting Letter Number */}
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 mb-6">
               <div className="sm:col-span-7">
                 <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">
@@ -154,7 +154,7 @@ const DataFieldSet = () => {
 
               <div className="sm:col-span-5">
                 <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">
-                  Start Serial No.
+                  Start Letter No.
                 </label>
                 <div className="relative">
                   <FaHashtag className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
@@ -163,8 +163,8 @@ const DataFieldSet = () => {
                     min="0"
                     step="1"
                     placeholder="1"
-                    value={startSerialNumber}
-                    onChange={(e) => setStartSerialNumber(e.target.value)}
+                    value={startLetterNumber}
+                    onChange={(e) => setStartLetterNumber(e.target.value)}
                     className="ui-input pl-9 pr-3 py-2.5 text-sm font-mono tabular-nums"
                   />
                 </div>
@@ -325,7 +325,7 @@ const DataFieldSet = () => {
               </div>
               <div className="text-right shrink-0">
                 <p className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-                  Start S.No
+                  Start Letter No.
                 </p>
                 <p className="mt-1 text-base font-mono font-bold" style={{ color: "var(--accent)" }}>
                   #{previewStart}
@@ -345,7 +345,7 @@ const DataFieldSet = () => {
                   color: "var(--accent)",
                 }}
               >
-                S.No (#{previewStart}, #{previewStart + 1}…)
+                Letter No. (#{previewStart}, #{previewStart + 1}…)
               </span>
 
               {previewFields.length === 0 ? (

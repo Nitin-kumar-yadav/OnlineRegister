@@ -4,17 +4,22 @@ import mongoose from "mongoose";
 
 export const createRegister = async (req, res) => {
     try {
-        const { registerName, startSerialNumber } = req.body;
+        const { registerName, startLetterNumber, startSerialNumber } = req.body;
         if (!registerName || !registerName.trim()) {
             return res.status(400).json({ message: "Register name is required" });
         }
 
+        const rawStart =
+            startLetterNumber !== undefined && startLetterNumber !== null && startLetterNumber !== ""
+                ? startLetterNumber
+                : startSerialNumber;
+
         let startNum = 1;
-        if (startSerialNumber !== undefined && startSerialNumber !== null && startSerialNumber !== "") {
-            const parsed = Number(startSerialNumber);
+        if (rawStart !== undefined && rawStart !== null && rawStart !== "") {
+            const parsed = Number(rawStart);
             if (!Number.isInteger(parsed) || parsed < 0) {
                 return res.status(400).json({
-                    message: "Starting serial number must be a non-negative whole number",
+                    message: "Starting letter number must be a non-negative whole number",
                 });
             }
             startNum = parsed;
@@ -22,8 +27,8 @@ export const createRegister = async (req, res) => {
 
         const register = await Register.create({
             registerName: registerName.trim(),
-            startSerialNumber: startNum,
-            nextSerialNumber: startNum,
+            startLetterNumber: startNum,
+            nextLetterNumber: startNum,
         });
         return res.status(201).json({ message: "Register created successfully", register });
     } catch (error) {
@@ -86,7 +91,7 @@ export const getFields = async (req, res) => {
         }
 
         const register = await Register.findById(registerId).select(
-            "fields registerName startSerialNumber nextSerialNumber"
+            "fields registerName startLetterNumber nextLetterNumber startSerialNumber nextSerialNumber"
         );
         if (!register) {
             return res.status(404).json({ message: "Register not found" });
@@ -99,25 +104,29 @@ export const getFields = async (req, res) => {
     }
 };
 
-export const updateSerialNumber = async (req, res) => {
+export const updateLetterNumber = async (req, res) => {
     try {
         const { registerId } = req.params;
-        const { startSerialNumber } = req.body;
+        const { startLetterNumber, startSerialNumber } = req.body;
+        const rawNumber =
+            startLetterNumber !== undefined && startLetterNumber !== null && startLetterNumber !== ""
+                ? startLetterNumber
+                : startSerialNumber;
 
         if (!mongoose.Types.ObjectId.isValid(registerId)) {
             return res.status(400).json({ message: "Invalid register ID" });
         }
 
-        const parsed = Number(startSerialNumber);
+        const parsed = Number(rawNumber);
         if (
-            startSerialNumber === undefined ||
-            startSerialNumber === null ||
-            startSerialNumber === "" ||
+            rawNumber === undefined ||
+            rawNumber === null ||
+            rawNumber === "" ||
             !Number.isInteger(parsed) ||
             parsed < 0
         ) {
             return res.status(400).json({
-                message: "Serial number must be a non-negative whole number",
+                message: "Letter number must be a non-negative whole number",
             });
         }
 
@@ -128,15 +137,15 @@ export const updateSerialNumber = async (req, res) => {
 
         const entryCount = await Data.countDocuments({ registerId });
         if (entryCount === 0) {
-            register.startSerialNumber = parsed;
+            register.startLetterNumber = parsed;
         }
-        register.nextSerialNumber = parsed;
+        register.nextLetterNumber = parsed;
         await register.save();
 
         return res.status(200).json({
-            message: "Serial number updated successfully",
-            startSerialNumber: register.startSerialNumber,
-            nextSerialNumber: register.nextSerialNumber,
+            message: "Letter number updated successfully",
+            startLetterNumber: register.startLetterNumber ?? register.startSerialNumber ?? parsed,
+            nextLetterNumber: register.nextLetterNumber,
         });
     } catch (error) {
         console.log(error);
@@ -245,35 +254,42 @@ export const addEntry = async (req, res) => {
 
         const systemIP = await getClientIp(req);
 
-        // Initialize nextSerialNumber for legacy registers if missing
-        if (register.nextSerialNumber === undefined || register.nextSerialNumber === null) {
+        // Initialize nextLetterNumber for legacy registers if missing
+        if (register.nextLetterNumber === undefined || register.nextLetterNumber === null) {
             const existingCount = await Data.countDocuments({ registerId });
-            const baseStart = register.startSerialNumber ?? 1;
+            const baseStart = register.startLetterNumber ?? register.startSerialNumber ?? 1;
+            const initialNext = register.nextSerialNumber ?? (baseStart + existingCount);
             await Register.updateOne(
                 {
                     _id: registerId,
                     $or: [
-                        { nextSerialNumber: { $exists: false } },
-                        { nextSerialNumber: null },
+                        { nextLetterNumber: { $exists: false } },
+                        { nextLetterNumber: null },
                     ],
                 },
-                { $set: { startSerialNumber: baseStart, nextSerialNumber: baseStart + existingCount } }
+                { $set: { startLetterNumber: baseStart, nextLetterNumber: initialNext } }
             );
         }
 
-        // Atomically claim the current serial number and increment for the next entry
+        // Atomically claim the current letter number and increment for the next entry
         const updatedRegister = await Register.findByIdAndUpdate(
             registerId,
-            { $inc: { nextSerialNumber: 1 } },
+            { $inc: { nextLetterNumber: 1 } },
             { new: false }
         );
-        const serialNumber = updatedRegister?.nextSerialNumber ?? (register.startSerialNumber ?? 1);
+        const letterNumber =
+            updatedRegister?.nextLetterNumber ??
+            register.nextLetterNumber ??
+            register.nextSerialNumber ??
+            register.startLetterNumber ??
+            register.startSerialNumber ??
+            1;
 
-        const newEntry = await Data.create({ registerId, serialNumber, data, systemIP });
+        const newEntry = await Data.create({ registerId, letterNumber, data, systemIP });
         return res.status(201).json({
             message: "Entry added successfully",
             data: newEntry,
-            nextSerialNumber: serialNumber + 1,
+            nextLetterNumber: letterNumber + 1,
         });
     } catch (error) {
         console.log(error);

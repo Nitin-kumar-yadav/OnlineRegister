@@ -24,11 +24,11 @@ export const useRegisterStore = create((set, get) => ({
     localStorage.setItem("register", JSON.stringify(response.data));
   },
 
-  CreateRegister: async (registerName, startSerialNumber = 1) => {
+  CreateRegister: async (registerName, startLetterNumber = 1) => {
     set({ register: null });
     const response = await axios.post(`${BASE_URL}/api/register/create`, {
       registerName,
-      startSerialNumber,
+      startLetterNumber,
     });
     set({ register: response.data.register });
     localStorage.setItem("register", JSON.stringify(response.data.register));
@@ -50,17 +50,17 @@ export const useRegisterStore = create((set, get) => ({
     set({ fields: response.data });
   },
 
-  updateSerialNumber: async (registerId, startSerialNumber) => {
-    const response = await axios.patch(`${BASE_URL}/api/register/${registerId}/serial`, {
-      startSerialNumber,
+  updateLetterNumber: async (registerId, startLetterNumber) => {
+    const response = await axios.patch(`${BASE_URL}/api/register/${registerId}/letter-number`, {
+      startLetterNumber,
     });
     const currentFields = get().fields;
     if (currentFields) {
       set({
         fields: {
           ...currentFields,
-          startSerialNumber: response.data.startSerialNumber,
-          nextSerialNumber: response.data.nextSerialNumber,
+          startLetterNumber: response.data.startLetterNumber,
+          nextLetterNumber: response.data.nextLetterNumber,
         },
       });
     }
@@ -92,13 +92,13 @@ export const useRegisterStore = create((set, get) => ({
     const response = await axios.post(`${BASE_URL}/api/register/${registerId}/entries`, {
       data,
     });
-    const nextSerial = response.data?.nextSerialNumber;
+    const nextLetter = response.data?.nextLetterNumber ?? response.data?.nextSerialNumber;
     const currentFields = get().fields;
-    if (currentFields && nextSerial !== undefined) {
+    if (currentFields && nextLetter !== undefined) {
       set({
         fields: {
           ...currentFields,
-          nextSerialNumber: nextSerial,
+          nextLetterNumber: nextLetter,
         },
       });
     }

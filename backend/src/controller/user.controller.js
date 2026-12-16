@@ -4,6 +4,8 @@ import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import { cookieOptions, generateToken } from "../lib/utils.js";
 
+const MAX_USER_ACCOUNTS = 2;
+
 export const userRegister = async (req, res) => {
   try {
     const { username, password } = req.body;
@@ -19,6 +21,13 @@ export const userRegister = async (req, res) => {
     const userExist = await User.findOne({ username: trimmedUsername });
     if (userExist) {
       return res.status(400).json({ message: "User already exists" });
+    }
+
+    const userCount = await User.countDocuments({ role: { $ne: "admin" } });
+    if (userCount >= MAX_USER_ACCOUNTS) {
+      return res.status(403).json({
+        message: "Registration limit reached: Only 2 user accounts are allowed.",
+      });
     }
     const hashPassword = await bcryptjs.hash(password, 10);
     const user = await User.create({

@@ -4,7 +4,7 @@ import {
   getRegisters,
   setFields,
   getFields,
-  updateSerialNumber,
+  updateLetterNumber,
   addEntry,
   getEntries,
   getAllEntries,
@@ -23,7 +23,8 @@ router.delete("/:registerId", protectRoute, deleteRegister);
 
 router.post("/:registerId/fields", setFields);
 router.get("/:registerId/fields", getFields);
-router.patch("/:registerId/serial", updateSerialNumber);
+router.patch("/:registerId/letter-number", updateLetterNumber);
+router.patch("/:registerId/serial", updateLetterNumber);
 
 router.post("/:registerId/entries", addEntry);
 router.get("/:registerId/entries", getEntries);

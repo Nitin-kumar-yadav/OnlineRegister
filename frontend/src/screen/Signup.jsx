@@ -107,7 +107,7 @@ const Signup = () => {
             Request Access
           </h1>
           <p className="mt-1 text-sm text-[var(--text-muted)]">
-            Create an operator account to manage registers
+            Create an operator account (maximum 2 user accounts allowed)
           </p>
         </div>
 

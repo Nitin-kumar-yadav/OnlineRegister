@@ -7,6 +7,10 @@ const dataSchema = new mongoose.Schema(
       ref: "Register",
       required: true,
     },
+    letterNumber: {
+      type: Number,
+      required: false,
+    },
     serialNumber: {
       type: Number,
       required: false,

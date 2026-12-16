@@ -8,14 +8,23 @@ const registerSchema = new mongoose.Schema(
       unique: true,
       trim: true,
     },
-    startSerialNumber: {
+    startLetterNumber: {
       type: Number,
       default: 1,
       min: 0,
     },
-    nextSerialNumber: {
+    nextLetterNumber: {
       type: Number,
       default: 1,
+      min: 0,
+    },
+    // Legacy fields kept without defaults for backward compatibility with older documents
+    startSerialNumber: {
+      type: Number,
+      min: 0,
+    },
+    nextSerialNumber: {
+      type: Number,
       min: 0,
     },
     fields: [

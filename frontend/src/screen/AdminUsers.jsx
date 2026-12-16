@@ -77,6 +77,7 @@ const AdminUsers = () => {
   const filteredUsers = users.filter((u) =>
     (u.username || "").toLowerCase().includes(searchQuery.trim().toLowerCase())
   );
+  const regularUserCount = users.filter((u) => u.role !== "admin").length;
 
   const handleDelete = async (userId) => {
     if (confirmId !== userId) {
@@ -130,6 +131,19 @@ const AdminUsers = () => {
                 }}
               >
                 {users.length} {users.length === 1 ? "user" : "users"}
+              </span>
+              <span
+                className="px-2.5 py-0.5 rounded-full text-xs font-semibold tabular-nums border"
+                style={{
+                  backgroundColor: regularUserCount > 2 ? "var(--warning-dim)" : "var(--accent-dim)",
+                  borderColor:
+                    regularUserCount > 2
+                      ? "color-mix(in srgb, var(--warning) 40%, transparent)"
+                      : "var(--accent-glow)",
+                  color: regularUserCount > 2 ? "var(--warning)" : "var(--accent)",
+                }}
+              >
+                User Limit: {regularUserCount} / 2
               </span>
             </div>
             <p className="mt-1.5 text-sm text-[var(--text-muted)]">

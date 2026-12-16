@@ -39,7 +39,7 @@ const ViewRegister = () => {
     totalPages,
     currentPage,
     getFields,
-    updateSerialNumber,
+    updateLetterNumber,
     getEntries,
     getEntriesForExport,
     addEntry,
@@ -52,9 +52,9 @@ const ViewRegister = () => {
   const [filterDate, setFilterDate] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [showAddRow, setShowAddRow] = useState(false);
-  const [editingSerial, setEditingSerial] = useState(false);
-  const [serialInput, setSerialInput] = useState("");
-  const [isSavingSerial, setIsSavingSerial] = useState(false);
+  const [editingLetterNo, setEditingLetterNo] = useState(false);
+  const [letterNoInput, setLetterNoInput] = useState("");
+  const [isSavingLetterNo, setIsSavingLetterNo] = useState(false);
 
   const { theme } = useTheme();
 
@@ -101,25 +101,29 @@ const ViewRegister = () => {
 
   const fieldList = fields.fields || [];
   const registerName = fields.registerName || "Register";
-  const startSerialNumber = fields.startSerialNumber ?? 1;
-  const nextSerialNumber =
-    fields.nextSerialNumber ?? fields.startSerialNumber ?? totalEntries + 1;
+  const startLetterNumber = fields.startLetterNumber ?? fields.startSerialNumber ?? 1;
+  const nextLetterNumber =
+    fields.nextLetterNumber ??
+    fields.nextSerialNumber ??
+    fields.startLetterNumber ??
+    fields.startSerialNumber ??
+    totalEntries + 1;
 
-  const handleSaveSerial = async () => {
-    const parsed = Number(serialInput);
-    if (serialInput === "" || !Number.isInteger(parsed) || parsed < 0) {
+  const handleSaveLetterNumber = async () => {
+    const parsed = Number(letterNoInput);
+    if (letterNoInput === "" || !Number.isInteger(parsed) || parsed < 0) {
       toast.error("Enter a valid non-negative whole number");
       return;
     }
-    setIsSavingSerial(true);
+    setIsSavingLetterNo(true);
     try {
-      await updateSerialNumber(id, parsed);
-      toast.success(`Next serial number set to #${parsed}`);
-      setEditingSerial(false);
+      await updateLetterNumber(id, parsed);
+      toast.success(`Next letter number set to #${parsed}`);
+      setEditingLetterNo(false);
     } catch (error) {
-      toast.error(error.response?.data?.message || "Failed to update serial number");
+      toast.error(error.response?.data?.message || "Failed to update letter number");
     } finally {
-      setIsSavingSerial(false);
+      setIsSavingLetterNo(false);
     }
   };
 
@@ -189,7 +193,7 @@ const ViewRegister = () => {
       }
 
       const rows = allEntries.map((entry, index) => {
-        const row = { "S.No": entry.serialNumber ?? index + 1 };
+        const row = { "Letter No.": entry.letterNumber ?? entry.serialNumber ?? index + 1 };
         fieldList.forEach((field) => {
           row[field.name] = entry.data?.[field.name] ?? "";
         });
@@ -274,7 +278,7 @@ const ViewRegister = () => {
                       color: "var(--text-secondary)",
                     }}
                   >
-                    Start S.No #{startSerialNumber}
+                    Start Letter No. #{startLetterNumber}
                   </span>
                   <span
                     className="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold border"
@@ -284,29 +288,29 @@ const ViewRegister = () => {
                       color: "var(--accent)",
                     }}
                   >
-                    Next S.No #{nextSerialNumber}
+                    Next Letter No. #{nextLetterNumber}
                   </span>
-                  {editingSerial ? (
+                  {editingLetterNo ? (
                     <div className="inline-flex items-center gap-1.5">
                       <input
                         type="number"
                         min="0"
                         step="1"
-                        value={serialInput}
-                        onChange={(e) => setSerialInput(e.target.value)}
+                        value={letterNoInput}
+                        onChange={(e) => setLetterNoInput(e.target.value)}
                         onKeyDown={(e) => {
-                          if (e.key === "Enter") handleSaveSerial();
-                          if (e.key === "Escape") setEditingSerial(false);
+                          if (e.key === "Enter") handleSaveLetterNumber();
+                          if (e.key === "Escape") setEditingLetterNo(false);
                         }}
-                        placeholder={String(nextSerialNumber)}
+                        placeholder={String(nextLetterNumber)}
                         className="ui-input w-24 px-2.5 py-1 text-xs font-mono tabular-nums"
                         autoFocus
                       />
                       <button
                         type="button"
-                        onClick={handleSaveSerial}
-                        disabled={isSavingSerial}
-                        title="Save starting/next serial number"
+                        onClick={handleSaveLetterNumber}
+                        disabled={isSavingLetterNo}
+                        title="Save starting/next letter number"
                         className="p-1.5 rounded-lg cursor-pointer disabled:opacity-50"
                         style={{
                           backgroundColor: "var(--accent)",
@@ -317,7 +321,7 @@ const ViewRegister = () => {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setEditingSerial(false)}
+                        onClick={() => setEditingLetterNo(false)}
                         className="p-1.5 rounded-lg border cursor-pointer text-[var(--text-muted)]"
                         style={{
                           backgroundColor: "var(--bg-surface)",
@@ -331,10 +335,10 @@ const ViewRegister = () => {
                     <button
                       type="button"
                       onClick={() => {
-                        setSerialInput(String(nextSerialNumber));
-                        setEditingSerial(true);
+                        setLetterNoInput(String(nextLetterNumber));
+                        setEditingLetterNo(true);
                       }}
-                      title="Change starting / next serial number"
+                      title="Change starting / next letter number"
                       className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border cursor-pointer hover:border-[var(--border-hover)] text-[var(--text-muted)] hover:text-[var(--accent)]"
                       style={{
                         backgroundColor: "var(--bg-surface)",
@@ -342,7 +346,7 @@ const ViewRegister = () => {
                       }}
                     >
                       <HiOutlinePencilSquare className="w-3.5 h-3.5" />
-                      <span>Set S.No</span>
+                      <span>Set Letter No.</span>
                     </button>
                   )}
                 </div>
@@ -498,7 +502,7 @@ const ViewRegister = () => {
                       className="text-xs font-bold tracking-wider uppercase"
                       style={{ color: "var(--accent)" }}
                     >
-                      New Entry · Assigned S.No #{nextSerialNumber}
+                      New Entry · Assigned Letter No. #{nextLetterNumber}
                     </span>
                   </div>
                   <span className="text-xs text-[var(--text-muted)] hidden sm:inline">
@@ -638,7 +642,7 @@ const ViewRegister = () => {
                       >
                         <span className="inline-flex items-center gap-1.5">
                           <FaHashtag size={10} />
-                          S.No
+                          Letter No.
                         </span>
                       </th>
                       {fieldList.map((field) => (
@@ -704,7 +708,8 @@ const ViewRegister = () => {
                       </tr>
                     ) : (
                       entries.map((entry, index) => {
-                        const serialDisplay =
+                        const letterNoDisplay =
+                          entry.letterNumber ??
                           entry.serialNumber ??
                           (currentPage - 1) * ENTRIES_PER_PAGE + index + 1;
 
@@ -723,7 +728,7 @@ const ViewRegister = () => {
                                 className="text-xs font-mono font-semibold tabular-nums"
                                 style={{ color: "var(--accent)" }}
                               >
-                                #{serialDisplay}
+                                #{letterNoDisplay}
                               </span>
                             </td>
 

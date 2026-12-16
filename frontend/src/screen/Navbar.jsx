@@ -242,31 +242,18 @@ const Navbar = () => {
               </button>
             </div>
           ) : (
-            <div className="hidden md:flex items-center gap-1.5">
-              <Link
-                to="/login"
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold border hover:border-[var(--border-hover)]"
-                style={{
-                  backgroundColor: isActive("/login") ? "var(--accent-dim)" : "var(--bg-surface)",
-                  borderColor: isActive("/login") ? "var(--accent-glow)" : "var(--border-color)",
-                  color: isActive("/login") ? "var(--accent)" : "var(--text-secondary)",
-                }}
-              >
-                <HiOutlineShieldCheck className="w-4 h-4" />
-                <span>Login</span>
-              </Link>
-              <Link
-                to="/signup"
-                className="inline-flex items-center h-9 px-3 rounded-xl text-xs font-semibold border hover:border-[var(--border-hover)]"
-                style={{
-                  backgroundColor: isActive("/signup") ? "var(--accent-dim)" : "transparent",
-                  borderColor: isActive("/signup") ? "var(--accent-glow)" : "var(--border-color)",
-                  color: isActive("/signup") ? "var(--accent)" : "var(--text-secondary)",
-                }}
-              >
-                Sign Up
-              </Link>
-            </div>
+            <Link
+              to="/login"
+              className="hidden md:inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-semibold border hover:border-[var(--border-hover)]"
+              style={{
+                backgroundColor: isActive("/login") ? "var(--accent-dim)" : "var(--bg-surface)",
+                borderColor: isActive("/login") ? "var(--accent-glow)" : "var(--border-color)",
+                color: isActive("/login") ? "var(--accent)" : "var(--text-secondary)",
+              }}
+            >
+              <HiOutlineShieldCheck className="w-4 h-4" />
+              <span>Admin</span>
+            </Link>
           )}
 
           {/* Create Register CTA */}
@@ -375,24 +362,14 @@ const Navbar = () => {
               Logout ({isAdmin ? "Admin" : authUser.username})
             </button>
           ) : (
-            <div className="flex items-center gap-2">
-              <Link
-                to="/login"
-                onClick={() => setMobileOpen(false)}
-                className="flex-1 text-center px-3.5 py-2.5 rounded-xl text-sm font-medium text-[var(--accent)] border"
-                style={{ borderColor: "var(--accent-glow)", backgroundColor: "var(--accent-dim)" }}
-              >
-                Login
-              </Link>
-              <Link
-                to="/signup"
-                onClick={() => setMobileOpen(false)}
-                className="flex-1 text-center px-3.5 py-2.5 rounded-xl text-sm font-medium text-[var(--text-primary)] border"
-                style={{ borderColor: "var(--border-color)", backgroundColor: "var(--bg-surface)" }}
-              >
-                Sign Up
-              </Link>
-            </div>
+            <Link
+              to="/login"
+              onClick={() => setMobileOpen(false)}
+              className="px-3.5 py-2.5 rounded-xl text-sm font-medium text-[var(--accent)] border text-center"
+              style={{ borderColor: "var(--accent-glow)", backgroundColor: "var(--accent-dim)" }}
+            >
+              Admin
+            </Link>
           )}
           <div className="pt-2 mt-1 border-t flex items-center justify-between gap-3" style={{ borderColor: "var(--border-color)" }}>
             <div
