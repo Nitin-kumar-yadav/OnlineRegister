@@ -1,6 +1,7 @@
 import bcryptjs from "bcryptjs";
 import { User } from "../model/user.model.js";
 
+// TODO: seedAdmin for MongoDB Database Connection setup and default admin user
 export const seedAdmin = async () => {
   try {
     const adminUsername = (process.env.ADMIN_USERNAME || "admin").trim();

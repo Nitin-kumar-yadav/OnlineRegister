@@ -1,7 +1,8 @@
 import { Register } from "../model/register.model.js";
 import { Data } from "../model/data.model.js";
-import mongoose from "mongoose";
+import mongoose from "mongoose";// * createRegister controller for create a new register
 
+// TODO: Create register controller new 
 export const createRegister = async (req, res) => {
     try {
         const { registerName, startLetterNumber, startSerialNumber } = req.body;
@@ -38,7 +39,11 @@ export const createRegister = async (req, res) => {
         }
         return res.status(500).json({ message: "Internal server error" });
     }
-};
+}
+
+
+// TODO: Get Register Information 
+
 
 export const getRegisters = async (req, res) => {
     try {
@@ -50,7 +55,7 @@ export const getRegisters = async (req, res) => {
     }
 };
 
-
+// TODO: Set register field 
 export const setFields = async (req, res) => {
     try {
         const { registerId } = req.params;
@@ -82,6 +87,7 @@ export const setFields = async (req, res) => {
     }
 };
 
+// TODO: Register field get by register ID
 export const getFields = async (req, res) => {
     try {
         const { registerId } = req.params;
@@ -104,6 +110,7 @@ export const getFields = async (req, res) => {
     }
 };
 
+// TODO: Update letter or serial number where you want to start 
 export const updateLetterNumber = async (req, res) => {
     try {
         const { registerId } = req.params;
@@ -154,7 +161,7 @@ export const updateLetterNumber = async (req, res) => {
 };
 
 
-// Helper to check if an IP is private/local
+// TODO: Helper to check if an IP is private/local
 const isPrivateIp = (ip) => {
     if (!ip) return true;
     return (
@@ -169,9 +176,9 @@ const isPrivateIp = (ip) => {
     );
 };
 
-// Helper to reliably extract the client's public IP
+// TODO: Helper to reliably extract the client's public IP
 const getClientIp = async (req) => {
-    // Check common proxy/CDN headers in priority order
+    // # Check common proxy/CDN headers in priority order
     const headerNames = [
         "cf-connecting-ip",        // Cloudflare
         "x-real-ip",               // Nginx
@@ -187,18 +194,18 @@ const getClientIp = async (req) => {
     for (const header of headerNames) {
         const value = req.headers[header];
         if (value) {
-            // x-forwarded-for can be comma-separated: "client, proxy1, proxy2"
+            // # x-forwarded-for can be comma-separated: "client, proxy1, proxy2"
             ip = value.split(",")[0].trim();
             break;
         }
     }
 
-    // Fall back to Express req.ip
+    // # Fall back to Express req.ip
     if (!ip) {
         ip = req.ip || req.connection?.remoteAddress || req.socket?.remoteAddress || "unknown";
     }
 
-    // Normalize IPv6-mapped IPv4 (e.g. "::ffff:127.0.0.1" -> "127.0.0.1")
+    // # Normalize IPv6-mapped IPv4 (e.g. "::ffff:127.0.0.1" -> "127.0.0.1")
     if (ip && ip.startsWith("::ffff:")) {
         ip = ip.replace("::ffff:", "");
     }
@@ -206,20 +213,21 @@ const getClientIp = async (req) => {
         ip = "127.0.0.1";
     }
 
-    // If IP is private/local, fetch the public IP from an external service
+    // # If IP is private/local, fetch the public IP from an external service
     if (isPrivateIp(ip)) {
         try {
             const response = await fetch("https://api.ipify.org?format=json");
             const data = await response.json();
             if (data.ip) ip = data.ip;
         } catch (err) {
-            // Keep the local IP if external service fails
+
         }
     }
 
     return ip;
 };
 
+// TODO: Enter data in register
 export const addEntry = async (req, res) => {
     try {
         const { registerId } = req.params;
@@ -254,7 +262,7 @@ export const addEntry = async (req, res) => {
 
         const systemIP = await getClientIp(req);
 
-        // Initialize nextLetterNumber for legacy registers if missing
+        // # Initialize nextLetterNumber for legacy registers if missing
         if (register.nextLetterNumber === undefined || register.nextLetterNumber === null) {
             const existingCount = await Data.countDocuments({ registerId });
             const baseStart = register.startLetterNumber ?? register.startSerialNumber ?? 1;
@@ -271,7 +279,7 @@ export const addEntry = async (req, res) => {
             );
         }
 
-        // Atomically claim the current letter number and increment for the next entry
+        // # Atomically claim the current letter number and increment for the next entry
         const updatedRegister = await Register.findByIdAndUpdate(
             registerId,
             { $inc: { nextLetterNumber: 1 } },
@@ -295,7 +303,9 @@ export const addEntry = async (req, res) => {
         console.log(error);
         return res.status(500).json({ message: "Internal server error" });
     }
-};
+}
+
+// TODO: Get all entries by register ID;
 
 export const getEntries = async (req, res) => {
     try {
@@ -338,7 +348,10 @@ export const getEntries = async (req, res) => {
         console.log(error);
         return res.status(500).json({ message: "Internal server error" });
     }
-};
+}
+
+// TODO: Get all entries for specific register;;
+
 
 export const getAllEntries = async (req, res) => {
     try {
@@ -385,7 +398,7 @@ export const updateEntry = async (req, res) => {
             return res.status(404).json({ message: "Entry not found" });
         }
 
-        // Validate data keys against register headers
+        // # Validate data keys against register headers
         const register = await Register.findById(existingEntry.registerId);
         if (register && register.fields && register.fields.length > 0) {
             const fieldNames = register.fields.map(f => f.name);
@@ -426,7 +439,10 @@ export const deleteEntry = async (req, res) => {
         console.log(error);
         return res.status(500).json({ message: "Internal server error" });
     }
-};
+}
+
+// TODO:Delete Register;;
+
 
 export const deleteRegister = async (req, res) => {
     try {

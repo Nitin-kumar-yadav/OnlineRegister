@@ -6,6 +6,7 @@ import { cookieOptions, generateToken } from "../lib/utils.js";
 
 const MAX_USER_ACCOUNTS = 2;
 
+// TODO: userRegister controller for register user account 
 export const userRegister = async (req, res) => {
   try {
     const { username, password } = req.body;
@@ -53,6 +54,7 @@ export const userRegister = async (req, res) => {
   }
 };
 
+// TODO: userLogin controller for login user account 
 export const userLogin = async (req, res) => {
   try {
     const { username, password } = req.body;
@@ -87,6 +89,7 @@ export const userLogin = async (req, res) => {
   }
 };
 
+// TODO: userLogout controller for logout user account 
 export const userLogout = async (req, res) => {
   try {
     res.clearCookie("token", {
@@ -109,6 +112,7 @@ export const checkAuth = async (req, res) => {
   }
 };
 
+// TODO: getSession controller for get session user account 
 export const getSession = async (req, res) => {
   try {
     const token = req.cookies?.token;
@@ -123,6 +127,7 @@ export const getSession = async (req, res) => {
   }
 };
 
+// TODO: getAllUsers controller for get all users
 export const getAllUsers = async (req, res) => {
   try {
     const users = await User.find()
@@ -135,6 +140,7 @@ export const getAllUsers = async (req, res) => {
   }
 };
 
+// * deleteUser controller for delete user account 
 export const deleteUser = async (req, res) => {
   try {
     const { userId } = req.params;

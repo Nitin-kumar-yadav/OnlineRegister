@@ -20,7 +20,7 @@ router.get("/session", getSession);
 router.get("/checkAuth", protectRoute, checkAuth);
 router.get("/me", protectRoute, checkAuth);
 
-// Admin user management routes
+// TODO: Admin user management routes
 router.get("/", protectRoute, adminOnly, getAllUsers);
 router.get("/all", protectRoute, adminOnly, getAllUsers);
 router.delete("/:userId", protectRoute, adminOnly, deleteUser);

@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
 import { User } from "../model/user.model.js";
-
+// TODO: protectRoute
 const protectRoute = async (req, res, next) => {
   try {
     const token = req.cookies?.token;

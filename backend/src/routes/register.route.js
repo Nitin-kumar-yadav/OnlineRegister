@@ -16,7 +16,7 @@ import { protectRoute } from "../middleware/auth.middleware.js";
 
 const router = express.Router();
 
-// Register routes
+// TODO: Register routes
 router.post("/create", createRegister);
 router.get("/", getRegisters);
 router.delete("/:registerId", protectRoute, deleteRegister);

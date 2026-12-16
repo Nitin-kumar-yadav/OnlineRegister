@@ -18,7 +18,7 @@ const registerSchema = new mongoose.Schema(
       default: 1,
       min: 0,
     },
-    // Legacy fields kept without defaults for backward compatibility with older documents
+    // TODO: Legacy fields kept without defaults for backward compatibility with older documents
     startSerialNumber: {
       type: Number,
       min: 0,

@@ -41,16 +41,16 @@ app.use(express.urlencoded({ extended: true }));
 
 const PORT = process.env.PORT || 3001;
 
-// API routes
+// TODO: API routes
 app.use("/api/register", registerRouter);
 app.use("/api/user", userRouter);
 
-// Serve frontend static files in production
+// TODO: Serve frontend static files in production
 if (process.env.NODE_ENV === "production") {
     const frontendDist = path.join(__dirname, "../../frontend/dist");
     app.use(express.static(frontendDist));
 
-    // All non-API routes serve index.html (SPA client-side routing)
+    // TODO: All non-API routes serve index.html (SPA client-side routing)
     app.get("/{*splat}", (req, res) => {
         res.sendFile(path.join(frontendDist, "index.html"));
     });
