@@ -1,17 +1,29 @@
 import { Link, useLocation } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
 import { useFontSize } from "../context/FontSizeContext";
+import { useAuthStore } from "../store/useAuthStore";
 import { useState } from "react";
-import { HiOutlineBars3, HiOutlineXMark, HiOutlineSun, HiOutlineMoon, HiOutlinePlus } from "react-icons/hi2";
+import {
+  HiOutlineBars3,
+  HiOutlineXMark,
+  HiOutlineSun,
+  HiOutlineMoon,
+  HiOutlinePlus,
+  HiOutlineShieldCheck,
+  HiOutlineArrowRightOnRectangle,
+  HiOutlineKey,
+} from "react-icons/hi2";
 
 const Navbar = () => {
   const location = useLocation();
   const isHome = location.pathname === "/";
   const { theme, toggleTheme } = useTheme();
   const { fontSize, increase, decrease, reset, MIN_SIZE, MAX_SIZE } = useFontSize();
+  const { authUser, logout } = useAuthStore();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const isActive = (path) => location.pathname === path;
+  const isAdmin = authUser?.role === "admin";
 
   const scrollToSection = (id) => {
     setMobileOpen(false);
@@ -111,10 +123,24 @@ const Navbar = () => {
                 Dashboard
               </Link>
             </li>
+            {isAdmin && (
+              <li>
+                <Link
+                  to="/admin/users"
+                  className="px-3.5 py-2 rounded-xl text-sm font-medium transition-colors"
+                  style={{
+                    color: isActive("/admin/users") ? "var(--accent)" : "var(--text-secondary)",
+                    backgroundColor: isActive("/admin/users") ? "var(--accent-dim)" : "transparent",
+                  }}
+                >
+                  Users
+                </Link>
+              </li>
+            )}
           </ul>
         </div>
 
-        {/* Right: Utilities + CTA */}
+        {/* Right: Utilities + Auth + CTA */}
         <div className="flex items-center gap-2 sm:gap-2.5">
           {/* Font Size Controls */}
           <div
@@ -185,6 +211,70 @@ const Navbar = () => {
               </>
             )}
           </button>
+
+          {/* Admin / Auth Status */}
+          {authUser ? (
+            <div className="hidden md:flex items-center gap-1.5">
+              <span
+                className="h-9 px-3 rounded-xl inline-flex items-center gap-1.5 text-xs font-semibold border"
+                style={{
+                  backgroundColor: isAdmin ? "var(--success-dim)" : "var(--bg-surface)",
+                  borderColor: isAdmin
+                    ? "color-mix(in srgb, var(--success) 35%, transparent)"
+                    : "var(--border-color)",
+                  color: isAdmin ? "var(--success)" : "var(--text-secondary)",
+                }}
+              >
+                <HiOutlineShieldCheck className="w-4 h-4" />
+                <span>{isAdmin ? "Admin" : authUser.username}</span>
+              </span>
+              <Link
+                to="/change-password"
+                title="Change Password"
+                aria-label="Change Password"
+                className="h-9 w-9 rounded-xl flex items-center justify-center border hover:border-[var(--border-hover)]"
+                style={{
+                  backgroundColor: isActive("/change-password")
+                    ? "var(--accent-dim)"
+                    : "var(--bg-surface)",
+                  borderColor: isActive("/change-password")
+                    ? "var(--accent-glow)"
+                    : "var(--border-color)",
+                  color: isActive("/change-password")
+                    ? "var(--accent)"
+                    : "var(--text-secondary)",
+                }}
+              >
+                <HiOutlineKey className="w-4 h-4" />
+              </Link>
+              <button
+                type="button"
+                onClick={logout}
+                title="Logout"
+                aria-label="Logout"
+                className="h-9 w-9 rounded-xl flex items-center justify-center border cursor-pointer text-[var(--text-muted)] hover:text-[var(--danger)] hover:border-[var(--danger)]"
+                style={{
+                  backgroundColor: "var(--bg-surface)",
+                  borderColor: "var(--border-color)",
+                }}
+              >
+                <HiOutlineArrowRightOnRectangle className="w-4 h-4" />
+              </button>
+            </div>
+          ) : (
+            <Link
+              to="/login"
+              className="hidden md:inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-semibold border hover:border-[var(--border-hover)]"
+              style={{
+                backgroundColor: isActive("/login") ? "var(--accent-dim)" : "var(--bg-surface)",
+                borderColor: isActive("/login") ? "var(--accent-glow)" : "var(--border-color)",
+                color: isActive("/login") ? "var(--accent)" : "var(--text-secondary)",
+              }}
+            >
+              <HiOutlineShieldCheck className="w-4 h-4" />
+              <span>Admin</span>
+            </Link>
+          )}
 
           {/* Create Register CTA */}
           <Link
@@ -267,6 +357,57 @@ const Navbar = () => {
           >
             Dashboard
           </Link>
+          {isAdmin && (
+            <Link
+              to="/admin/users"
+              onClick={() => setMobileOpen(false)}
+              className="px-3.5 py-2.5 rounded-xl text-sm font-medium"
+              style={{
+                color: isActive("/admin/users") ? "var(--accent)" : "var(--text-primary)",
+                backgroundColor: isActive("/admin/users") ? "var(--accent-dim)" : "transparent",
+              }}
+            >
+              Manage Users
+            </Link>
+          )}
+          {authUser ? (
+            <>
+              <Link
+                to="/change-password"
+                onClick={() => setMobileOpen(false)}
+                className="px-3.5 py-2.5 rounded-xl text-sm font-medium"
+                style={{
+                  color: isActive("/change-password")
+                    ? "var(--accent)"
+                    : "var(--text-primary)",
+                  backgroundColor: isActive("/change-password")
+                    ? "var(--accent-dim)"
+                    : "transparent",
+                }}
+              >
+                Change Password
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  logout();
+                  setMobileOpen(false);
+                }}
+                className="text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-[var(--danger)] hover:bg-[var(--danger-dim)]"
+              >
+                Logout ({isAdmin ? "Admin" : authUser.username})
+              </button>
+            </>
+          ) : (
+            <Link
+              to="/login"
+              onClick={() => setMobileOpen(false)}
+              className="px-3.5 py-2.5 rounded-xl text-sm font-medium text-[var(--accent)] border text-center"
+              style={{ borderColor: "var(--accent-glow)", backgroundColor: "var(--accent-dim)" }}
+            >
+              Admin
+            </Link>
+          )}
           <div className="pt-2 mt-1 border-t flex items-center justify-between gap-3" style={{ borderColor: "var(--border-color)" }}>
             <div
               className="flex items-center rounded-xl overflow-hidden h-9"

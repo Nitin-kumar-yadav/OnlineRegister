@@ -90,7 +90,7 @@ const Footer = () => {
                   to="/login"
                   className="inline-flex items-center gap-1 text-[var(--text-muted)] hover:text-[var(--accent)]"
                 >
-                  Operator Login
+                  Admin
                   <HiArrowUpRight size={12} />
                 </Link>
               </li>

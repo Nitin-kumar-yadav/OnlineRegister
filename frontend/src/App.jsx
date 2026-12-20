@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Route, Routes } from "react-router-dom";
 import Navbar from "./screen/Navbar";
 import Home from "./screen/Home";
@@ -9,8 +10,18 @@ import CreateRegister from "./components/CreateRegister";
 import ViewRegister from "./components/ViewRegister";
 import Login from "./screen/Login";
 import Signup from "./screen/Signup";
+import ForgotPassword from "./screen/ForgotPassword";
+import ChangePassword from "./screen/ChangePassword";
+import AdminUsers from "./screen/AdminUsers";
+import { useAuthStore } from "./store/useAuthStore";
 
 const App = () => {
+  const checkAuth = useAuthStore((state) => state.checkAuth);
+
+  useEffect(() => {
+    checkAuth();
+  }, [checkAuth]);
+
   return (
     <div className="min-h-screen flex flex-col bg-tech-grid text-[var(--text-primary)]">
       <Navbar />
@@ -24,6 +35,9 @@ const App = () => {
           <Route path="/viewregister/:id" element={<ViewRegister />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/change-password" element={<ChangePassword />} />
+          <Route path="/admin/users" element={<AdminUsers />} />
         </Routes>
       </div>
       <Toaster
