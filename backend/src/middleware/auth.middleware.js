@@ -8,7 +8,7 @@ const protectRoute = async (req, res, next) => {
       return res.status(401).json({ message: "Unauthorized: Login required" });
     }
     const decodeToken = jwt.verify(token, process.env.JWT_SECRET);
-    const user = await User.findById(decodeToken.id).select("-password");
+    const user = await User.findById(decodeToken.id).select("-password -favoriteAnswer");
     if (!user) {
       return res.status(401).json({ message: "Unauthorized: User not found" });
     }

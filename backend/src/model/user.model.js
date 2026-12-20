@@ -17,6 +17,15 @@ const userSchema = new mongoose.Schema(
       enum: ["user", "admin"],
       default: "user",
     },
+    favoriteQuestion: {
+      type: String,
+      required: [true, "Favorite question is required"],
+      trim: true,
+    },
+    favoriteAnswer: {
+      type: String,
+      required: [true, "Security answer is required"],
+    },
   },
   { timestamps: true }
 );

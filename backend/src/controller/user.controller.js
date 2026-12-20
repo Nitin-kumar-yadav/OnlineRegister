@@ -6,15 +6,28 @@ import { cookieOptions, generateToken } from "../lib/utils.js";
 
 const MAX_USER_ACCOUNTS = 2;
 
-// TODO: userRegister controller for register user account 
+const formatUser = (user) => ({
+  _id: user._id,
+  username: user.username,
+  role: user.role,
+  favoriteQuestion: user.favoriteQuestion || "",
+});
+
+const normalizeAnswer = (answer) => answer.trim().toLowerCase();
+
+// userRegister controller for registering a user account
 export const userRegister = async (req, res) => {
   try {
-    const { username, password } = req.body;
+    const { username, password, favoriteQuestion, favoriteAnswer } = req.body;
     if (
       typeof username !== "string" ||
       typeof password !== "string" ||
+      typeof favoriteQuestion !== "string" ||
+      typeof favoriteAnswer !== "string" ||
       !username.trim() ||
-      !password
+      !password ||
+      !favoriteQuestion.trim() ||
+      !favoriteAnswer.trim()
     ) {
       return res.status(400).json({ message: "All fields are required" });
     }
@@ -30,20 +43,20 @@ export const userRegister = async (req, res) => {
         message: "Registration limit reached: Only 2 user accounts are allowed.",
       });
     }
+
     const hashPassword = await bcryptjs.hash(password, 10);
+    const hashAnswer = await bcryptjs.hash(normalizeAnswer(favoriteAnswer), 10);
     const user = await User.create({
       username: trimmedUsername,
       password: hashPassword,
       role: "user",
+      favoriteQuestion: favoriteQuestion.trim(),
+      favoriteAnswer: hashAnswer,
     });
     generateToken(user._id, res);
     return res.status(201).json({
       message: "User registered successfully",
-      user: {
-        _id: user._id,
-        username: user.username,
-        role: user.role,
-      },
+      user: formatUser(user),
     });
   } catch (error) {
     console.log(error);
@@ -54,7 +67,7 @@ export const userRegister = async (req, res) => {
   }
 };
 
-// TODO: userLogin controller for login user account 
+// userLogin controller for logging in a user account
 export const userLogin = async (req, res) => {
   try {
     const { username, password } = req.body;
@@ -77,11 +90,7 @@ export const userLogin = async (req, res) => {
     generateToken(user._id, res);
     return res.status(200).json({
       message: "User logged in successfully",
-      user: {
-        _id: user._id,
-        username: user.username,
-        role: user.role,
-      },
+      user: formatUser(user),
     });
   } catch (error) {
     console.log(error);
@@ -89,7 +98,7 @@ export const userLogin = async (req, res) => {
   }
 };
 
-// TODO: userLogout controller for logout user account 
+// userLogout controller for logging out a user account
 export const userLogout = async (req, res) => {
   try {
     res.clearCookie("token", {
@@ -97,6 +106,163 @@ export const userLogout = async (req, res) => {
       sameSite: cookieOptions.sameSite,
     });
     return res.status(200).json({ message: "User logged out successfully" });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+// Step 1 of Forgot Password: fetch user's favorite security question
+export const getFavoriteQuestion = async (req, res) => {
+  try {
+    const { username } = req.body;
+    if (typeof username !== "string" || !username.trim()) {
+      return res.status(400).json({ message: "Username is required" });
+    }
+
+    const user = await User.findOne({ username: username.trim() }).select(
+      "username favoriteQuestion favoriteAnswer"
+    );
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    if (!user.favoriteQuestion || !user.favoriteAnswer) {
+      return res.status(400).json({
+        message: "No favorite question is set for this account. Contact Admin.",
+      });
+    }
+
+    return res.status(200).json({
+      username: user.username,
+      favoriteQuestion: user.favoriteQuestion,
+    });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+// Step 2 of Forgot Password: verify answer and reset password
+export const resetPasswordWithQuestion = async (req, res) => {
+  try {
+    const { username, favoriteAnswer, newPassword } = req.body;
+    if (
+      typeof username !== "string" ||
+      typeof favoriteAnswer !== "string" ||
+      typeof newPassword !== "string" ||
+      !username.trim() ||
+      !favoriteAnswer.trim() ||
+      !newPassword
+    ) {
+      return res.status(400).json({ message: "All fields are required" });
+    }
+
+    const user = await User.findOne({ username: username.trim() });
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    if (!user.favoriteQuestion || !user.favoriteAnswer) {
+      return res.status(400).json({
+        message: "No favorite question is set for this account. Contact Admin.",
+      });
+    }
+
+    const isAnswerValid = await bcryptjs.compare(
+      normalizeAnswer(favoriteAnswer),
+      user.favoriteAnswer
+    );
+    if (!isAnswerValid) {
+      return res.status(401).json({ message: "Incorrect answer to favorite question" });
+    }
+
+    user.password = await bcryptjs.hash(newPassword, 10);
+    await user.save();
+
+    return res.status(200).json({
+      message: "Password reset successfully. You can now log in.",
+    });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+// Authenticated Change Password (verify via currentPassword OR favoriteAnswer)
+export const changePassword = async (req, res) => {
+  try {
+    const {
+      currentPassword,
+      favoriteAnswer,
+      newPassword,
+      newFavoriteQuestion,
+      newFavoriteAnswer,
+    } = req.body;
+
+    if (typeof newPassword !== "string" || !newPassword) {
+      return res.status(400).json({ message: "New password is required" });
+    }
+
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    const hasCurrentPassword =
+      typeof currentPassword === "string" && currentPassword.length > 0;
+    const hasFavoriteAnswer =
+      typeof favoriteAnswer === "string" && favoriteAnswer.trim().length > 0;
+
+    if (!hasCurrentPassword && !hasFavoriteAnswer) {
+      return res.status(400).json({
+        message: "Provide either your current password or your favorite question answer",
+      });
+    }
+
+    if (hasCurrentPassword) {
+      const isPasswordValid = await bcryptjs.compare(currentPassword, user.password);
+      if (!isPasswordValid) {
+        return res.status(401).json({ message: "Current password is incorrect" });
+      }
+    } else if (hasFavoriteAnswer) {
+      if (!user.favoriteAnswer) {
+        return res.status(400).json({
+          message: "No favorite question is set for this account",
+        });
+      }
+      const isAnswerValid = await bcryptjs.compare(
+        normalizeAnswer(favoriteAnswer),
+        user.favoriteAnswer
+      );
+      if (!isAnswerValid) {
+        return res.status(401).json({ message: "Incorrect answer to favorite question" });
+      }
+    }
+
+    user.password = await bcryptjs.hash(newPassword, 10);
+
+    const wantsNewQuestion =
+      typeof newFavoriteQuestion === "string" && newFavoriteQuestion.trim().length > 0;
+    const wantsNewAnswer =
+      typeof newFavoriteAnswer === "string" && newFavoriteAnswer.trim().length > 0;
+
+    if (wantsNewQuestion || wantsNewAnswer) {
+      if (!wantsNewQuestion || !wantsNewAnswer) {
+        return res.status(400).json({
+          message: "Provide both a new favorite question and its answer to update it",
+        });
+      }
+      user.favoriteQuestion = newFavoriteQuestion.trim();
+      user.favoriteAnswer = await bcryptjs.hash(normalizeAnswer(newFavoriteAnswer), 10);
+    }
+
+    await user.save();
+
+    return res.status(200).json({
+      message: "Password changed successfully",
+      user: formatUser(user),
+    });
   } catch (error) {
     console.log(error);
     return res.status(500).json({ message: "Internal server error" });
@@ -112,7 +278,7 @@ export const checkAuth = async (req, res) => {
   }
 };
 
-// TODO: getSession controller for get session user account 
+// getSession controller for checking current session
 export const getSession = async (req, res) => {
   try {
     const token = req.cookies?.token;
@@ -120,18 +286,18 @@ export const getSession = async (req, res) => {
       return res.status(200).json({ user: null });
     }
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const user = await User.findById(decoded.id).select("-password");
+    const user = await User.findById(decoded.id).select("-password -favoriteAnswer");
     return res.status(200).json({ user: user || null });
   } catch {
     return res.status(200).json({ user: null });
   }
 };
 
-// TODO: getAllUsers controller for get all users
+// getAllUsers controller for Admin
 export const getAllUsers = async (req, res) => {
   try {
     const users = await User.find()
-      .select("-password")
+      .select("-password -favoriteAnswer")
       .sort({ createdAt: -1 });
     return res.status(200).json(users);
   } catch (error) {
@@ -140,7 +306,7 @@ export const getAllUsers = async (req, res) => {
   }
 };
 
-// * deleteUser controller for delete user account 
+// deleteUser controller for Admin
 export const deleteUser = async (req, res) => {
   try {
     const { userId } = req.params;

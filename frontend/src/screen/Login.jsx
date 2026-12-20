@@ -67,6 +67,16 @@ const Login = () => {
             >
               Go to Dashboard
             </Link>
+            <Link
+              to="/change-password"
+              className="w-full py-2.5 rounded-xl text-sm font-semibold border text-[var(--text-primary)] hover:border-[var(--border-hover)]"
+              style={{
+                backgroundColor: "var(--bg-surface)",
+                borderColor: "var(--border-color)",
+              }}
+            >
+              Change Password
+            </Link>
             <button
               type="button"
               onClick={logout}
@@ -146,9 +156,18 @@ const Login = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
-              Password
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                Password
+              </label>
+              <Link
+                to="/forgot-password"
+                className="text-xs font-medium hover:underline"
+                style={{ color: "var(--accent)" }}
+              >
+                Forgot Password?
+              </Link>
+            </div>
             <div className="relative">
               <HiOutlineLockClosed className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
               <input

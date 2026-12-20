@@ -11,6 +11,7 @@ import {
   HiOutlinePlus,
   HiOutlineShieldCheck,
   HiOutlineArrowRightOnRectangle,
+  HiOutlineKey,
 } from "react-icons/hi2";
 
 const Navbar = () => {
@@ -227,6 +228,25 @@ const Navbar = () => {
                 <HiOutlineShieldCheck className="w-4 h-4" />
                 <span>{isAdmin ? "Admin" : authUser.username}</span>
               </span>
+              <Link
+                to="/change-password"
+                title="Change Password"
+                aria-label="Change Password"
+                className="h-9 w-9 rounded-xl flex items-center justify-center border hover:border-[var(--border-hover)]"
+                style={{
+                  backgroundColor: isActive("/change-password")
+                    ? "var(--accent-dim)"
+                    : "var(--bg-surface)",
+                  borderColor: isActive("/change-password")
+                    ? "var(--accent-glow)"
+                    : "var(--border-color)",
+                  color: isActive("/change-password")
+                    ? "var(--accent)"
+                    : "var(--text-secondary)",
+                }}
+              >
+                <HiOutlineKey className="w-4 h-4" />
+              </Link>
               <button
                 type="button"
                 onClick={logout}
@@ -351,16 +371,33 @@ const Navbar = () => {
             </Link>
           )}
           {authUser ? (
-            <button
-              type="button"
-              onClick={() => {
-                logout();
-                setMobileOpen(false);
-              }}
-              className="text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-[var(--danger)] hover:bg-[var(--danger-dim)]"
-            >
-              Logout ({isAdmin ? "Admin" : authUser.username})
-            </button>
+            <>
+              <Link
+                to="/change-password"
+                onClick={() => setMobileOpen(false)}
+                className="px-3.5 py-2.5 rounded-xl text-sm font-medium"
+                style={{
+                  color: isActive("/change-password")
+                    ? "var(--accent)"
+                    : "var(--text-primary)",
+                  backgroundColor: isActive("/change-password")
+                    ? "var(--accent-dim)"
+                    : "transparent",
+                }}
+              >
+                Change Password
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  logout();
+                  setMobileOpen(false);
+                }}
+                className="text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-[var(--danger)] hover:bg-[var(--danger-dim)]"
+              >
+                Logout ({isAdmin ? "Admin" : authUser.username})
+              </button>
+            </>
           ) : (
             <Link
               to="/login"

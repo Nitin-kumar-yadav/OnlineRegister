@@ -111,4 +111,43 @@ export const useAuthStore = create((set) => ({
       return { success: false };
     }
   },
+
+  getFavoriteQuestion: async (username) => {
+    try {
+      const response = await axios.post(`${BASE_URL}/api/user/forgot-password/question`, {
+        username,
+      });
+      return { success: true, data: response.data };
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to find account");
+      return { success: false, message: error.response?.data?.message };
+    }
+  },
+
+  resetPassword: async (data) => {
+    try {
+      const response = await axios.post(`${BASE_URL}/api/user/forgot-password/reset`, data);
+      toast.success(response.data?.message || "Password reset successfully");
+      return { success: true };
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to reset password");
+      return { success: false, message: error.response?.data?.message };
+    }
+  },
+
+  changePassword: async (data) => {
+    try {
+      const response = await axios.put(`${BASE_URL}/api/user/change-password`, data);
+      const updatedUser = response.data?.user;
+      if (updatedUser) {
+        set({ authUser: updatedUser });
+        localStorage.setItem("authUser", JSON.stringify(updatedUser));
+      }
+      toast.success(response.data?.message || "Password changed successfully");
+      return { success: true, user: updatedUser };
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to change password");
+      return { success: false, message: error.response?.data?.message };
+    }
+  },
 }));
