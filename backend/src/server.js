@@ -8,7 +8,6 @@ import cookieParser from "cookie-parser";
 import connectDB from "./connection/db.js";
 import registerRouter from "./routes/register.route.js";
 import userRouter from "./routes/user.route.js";
-import { seedAdmin } from "./lib/seedAdmin.js";
 import cors from "cors";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -69,7 +68,6 @@ app.listen(PORT, async () => {
     try {
         console.log(`Server started at http://localhost:${PORT}`);
         await connectDB();
-        await seedAdmin();
     } catch (error) {
         console.log(`Failed to start server`, error);
         throw error;

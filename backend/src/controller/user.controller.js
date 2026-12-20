@@ -15,7 +15,7 @@ const formatUser = (user) => ({
 
 const normalizeAnswer = (answer) => answer.trim().toLowerCase();
 
-// userRegister controller for registering a user account
+// TODO: userRegister controller for registering a user account
 export const userRegister = async (req, res) => {
   try {
     const { username, password, favoriteQuestion, favoriteAnswer } = req.body;
@@ -67,7 +67,7 @@ export const userRegister = async (req, res) => {
   }
 };
 
-// userLogin controller for logging in a user account
+// TODO: userLogin controller for logging in a user account
 export const userLogin = async (req, res) => {
   try {
     const { username, password } = req.body;
@@ -98,7 +98,7 @@ export const userLogin = async (req, res) => {
   }
 };
 
-// userLogout controller for logging out a user account
+// TODO: userLogout controller for logging out a user account
 export const userLogout = async (req, res) => {
   try {
     res.clearCookie("token", {
@@ -112,7 +112,7 @@ export const userLogout = async (req, res) => {
   }
 };
 
-// Step 1 of Forgot Password: fetch user's favorite security question
+// TODO: Step 1 of Forgot Password: fetch user's favorite security question
 export const getFavoriteQuestion = async (req, res) => {
   try {
     const { username } = req.body;
@@ -143,7 +143,7 @@ export const getFavoriteQuestion = async (req, res) => {
   }
 };
 
-// Step 2 of Forgot Password: verify answer and reset password
+// TODO: Step 2 of Forgot Password: verify answer and reset password
 export const resetPasswordWithQuestion = async (req, res) => {
   try {
     const { username, favoriteAnswer, newPassword } = req.body;
@@ -189,7 +189,7 @@ export const resetPasswordWithQuestion = async (req, res) => {
   }
 };
 
-// Authenticated Change Password (verify via currentPassword OR favoriteAnswer)
+// TODO: Authenticated Change Password (verify via currentPassword OR favoriteAnswer)
 export const changePassword = async (req, res) => {
   try {
     const {
@@ -278,7 +278,7 @@ export const checkAuth = async (req, res) => {
   }
 };
 
-// getSession controller for checking current session
+// TODO: getSession controller for checking current session
 export const getSession = async (req, res) => {
   try {
     const token = req.cookies?.token;
@@ -293,7 +293,7 @@ export const getSession = async (req, res) => {
   }
 };
 
-// getAllUsers controller for Admin
+// TODO: getAllUsers controller for Admin
 export const getAllUsers = async (req, res) => {
   try {
     const users = await User.find()
@@ -306,7 +306,7 @@ export const getAllUsers = async (req, res) => {
   }
 };
 
-// deleteUser controller for Admin
+// TODO: deleteUser controller for Admin
 export const deleteUser = async (req, res) => {
   try {
     const { userId } = req.params;
