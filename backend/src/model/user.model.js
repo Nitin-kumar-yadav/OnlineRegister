@@ -12,11 +12,6 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: [true, "Password is required"],
     },
-    role: {
-      type: String,
-      enum: ["user", "admin"],
-      default: "user",
-    },
     favoriteQuestion: {
       type: String,
       required: [true, "Favorite question is required"],

@@ -11,7 +11,7 @@ import {
   getAllUsers,
   deleteUser,
 } from "../controller/user.controller.js";
-import { protectRoute, adminOnly } from "../middleware/auth.middleware.js";
+import { protectRoute } from "../middleware/auth.middleware.js";
 
 const router = express.Router();
 
@@ -28,9 +28,9 @@ router.post("/forgot-password/question", getFavoriteQuestion);
 router.post("/forgot-password/reset", resetPasswordWithQuestion);
 router.put("/change-password", protectRoute, changePassword);
 
-// Admin user management routes
-router.get("/", protectRoute, adminOnly, getAllUsers);
-router.get("/all", protectRoute, adminOnly, getAllUsers);
-router.delete("/:userId", protectRoute, adminOnly, deleteUser);
+// User management routes (logged-in users)
+router.get("/", protectRoute, getAllUsers);
+router.get("/all", protectRoute, getAllUsers);
+router.delete("/:userId", protectRoute, deleteUser);
 
 export default router;

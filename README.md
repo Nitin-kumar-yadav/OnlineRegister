@@ -10,13 +10,13 @@ A full-stack web application for creating custom digital registers, defining dyn
 - **Auto-Incrementing Letter Numbers:** Choose any starting **Letter No.** (e.g., `526`) during creation; each new entry atomically claims and increments the register's `nextLetterNumber` (`#526`, `#527`, `#528`, …). You can also update the starting/next letter number inline inside any register.
 - **Smart Entry Capture & Pagination:** Automatically records the client IP address and creation timestamp for every entry, supports date filtering, pagination (20 entries per page), and text truncation with full-value tooltips.
 - **Excel Export:** Export all entries (or date-filtered entries) to `.xlsx` spreadsheets with a single click, including `Letter No.`, all dynamic columns, IP address, and timestamp.
-- **Authentication & Account Limit:** JWT-based login/signup stored in `httpOnly` (`sameSite: "lax"`) cookies. Public signup forces `role: "user"` and caps non-admin accounts at **2 users**.
+- **Authentication & Account Limit:** JWT-based login/signup stored in `httpOnly` (`sameSite: "lax"`) cookies. Registration is capped at **2 user accounts**.
 - **Favorite Question Password Recovery:** During signup, users pick a preset or custom **Favorite Question** and provide a hashed, case-insensitive answer used in:
   - **Forgot Password** (`/forgot-password`): Two-step account lookup + answer verification + password reset.
   - **Change Password** (`/change-password`): Authenticated password update verified via **Current Password** or **Favorite Question**, with an option to update the recovery question & answer.
 - **Access Control:**
   - Any **logged-in user** can delete registers (cascade-deleting all associated entries) with two-step confirmation.
-  - Only **Admin** (`role: "admin"`) can view all registered users and delete unknown accounts via `/admin/users` (self-deletion is blocked).
+  - Any **logged-in user** can view all registered users and delete unknown accounts via `/admin/users` (self-deletion is blocked).
 - **Light Mode & Dark Mode UI:** AeroGrid precision design system built with TailwindCSS v4 and CSS custom properties (`data-theme="dark"` / `data-theme="light"`), persisted in `localStorage`, plus global font-size controls (`A−` / `px` / `A+`).
 
 ---
@@ -60,7 +60,7 @@ OnlineRegister/
 │       ├── model/
 │       │   ├── register.model.js         # Register schema (fields, start/nextLetterNumber)
 │       │   ├── data.model.js             # Entry schema (registerId, letterNumber, data, systemIP)
-│       │   └── user.model.js             # User schema (username, password, role, favoriteQuestion/Answer)
+│       │   └── user.model.js             # User schema (username, password, favoriteQuestion/Answer)
 │       ├── controller/
 │       │   ├── register.controller.js    # Register CRUD, atomic letter numbering, entries, IP capture
 │       │   └── user.controller.js        # Auth, 2-user cap, forgot/change password, admin user management
@@ -68,7 +68,7 @@ OnlineRegister/
 │       │   ├── register.route.js         # /api/register routes
 │       │   └── user.route.js             # /api/user routes
 │       ├── middleware/
-│       │   └── auth.middleware.js        # protectRoute (JWT cookie check) & adminOnly role guard
+│       │   └── auth.middleware.js        # protectRoute (JWT cookie check)
 │       └── lib/
 │           └── utils.js                  # JWT signing & cookie options (httpOnly, sameSite: lax)
 │
@@ -132,7 +132,7 @@ OnlineRegister/
 ```mermaid
 flowchart LR
     UI["React + Vite Frontend<br/>(Zustand + Axios)"] -->|"REST API + httpOnly JWT Cookie"| API["Express v5 Backend<br/>(/api/register, /api/user)"]
-    API --> AUTH["auth.middleware.js<br/>(protectRoute / adminOnly)"]
+    API --> AUTH["auth.middleware.js<br/>(protectRoute)"]
     AUTH --> CTRL["Controllers<br/>(register & user)"]
     CTRL --> DB["MongoDB<br/>(Register, Data, User)"]
     UI -.->|"Client-side .xlsx generation"| XLSX["Excel Export (xlsx)"]
@@ -150,15 +150,13 @@ flowchart LR
 5. Legacy registers/entries stored with `startSerialNumber`, `nextSerialNumber`, or `serialNumber` remain readable through automatic fallback checks in both backend and frontend.
 6. Inside `/viewregister/:id` (`ViewRegister.jsx`), users can also adjust the upcoming letter number anytime via **Set Letter No.** (`PATCH /api/register/:registerId/letter-number`). If the register has zero entries, both `startLetterNumber` and `nextLetterNumber` are updated.
 
-### 2. Authentication, User Limit & Admin Management
+### 2. Authentication, User Limit & User Management
 1. On app load (`App.jsx`), `useAuthStore.checkAuth()` calls `GET /api/user/session`, which inspects the JWT cookie and returns `{ user }` (always HTTP `200` with `user: null` when logged out, avoiding `401` console errors).
-2. Signup (`POST /api/user/register` or `/signup`) validates all fields, forces `role: "user"`, checks `User.countDocuments({ role: { $ne: "admin" } })`, and blocks new registrations with `403` once **2** non-admin user accounts exist.
+2. Signup (`POST /api/user/register` or `/signup`) validates all fields, checks `User.countDocuments()`, and blocks new registrations with `403` once **2** user accounts exist.
 3. Passwords and normalized security answers (`answer.trim().toLowerCase()`) are hashed with `bcryptjs` (`10` salt rounds). Sensitive fields (`password`, `favoriteAnswer`) are stripped via `.select("-password -favoriteAnswer")` in all responses.
 4. On login/signup, `generateToken()` signs a 15-day JWT and sets it in an `httpOnly`, `sameSite: "lax"` cookie.
 5. **Register Deletion** (`DELETE /api/register/:registerId`) requires `protectRoute` (any logged-in user) and cascades to delete all matching `Data` documents.
-6. **User Management** (`GET /api/user/all`, `DELETE /api/user/:userId`) requires both `protectRoute` and `adminOnly` (`role === "admin"`). Admins cannot delete their own active account (`400`).
-
-> **Note on Admin Account:** Because `seedAdmin.js` is not included and public signup always assigns `role: "user"`, on a fresh/empty MongoDB database you should create your admin document or update an existing user's `role` field to `"admin"` directly in MongoDB.
+6. **User Management** (`GET /api/user/all`, `DELETE /api/user/:userId`) requires `protectRoute`. Users cannot delete their own active account (`400`).
 
 ### 3. Password Reset & Change Password Flow
 - **Forgot Password (`/forgot-password`):**
@@ -197,7 +195,7 @@ flowchart LR
 
 | Method | Endpoint | Auth | Description |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/register` (alias: `/signup`) | Public | Register a new user (max 2 non-admin accounts, requires favorite Q&A) |
+| `POST` | `/register` (alias: `/signup`) | Public | Register a new user (max 2 accounts, requires favorite Q&A) |
 | `POST` | `/login` | Public | Log in and receive `httpOnly` JWT cookie |
 | `POST` | `/logout` | Public | Clear authentication cookie |
 | `GET` | `/session` | Public | Return `{ user }` or `{ user: null }` (never returns `401`) |
@@ -205,8 +203,8 @@ flowchart LR
 | `POST` | `/forgot-password/question` | Public | Fetch a user's `favoriteQuestion` by username |
 | `POST` | `/forgot-password/reset` | Public | Verify `favoriteAnswer` and reset password |
 | `PUT` | `/change-password` | Logged-in (`protectRoute`) | Change password (and optionally security Q&A) |
-| `GET` | `/all` (alias: `/`) | Admin (`protectRoute` + `adminOnly`) | List all users (without `password` or `favoriteAnswer`) |
-| `DELETE` | `/:userId` | Admin (`protectRoute` + `adminOnly`) | Delete a user account (self-delete prevented) |
+| `GET` | `/all` (alias: `/`) | Logged-in (`protectRoute`) | List all users (without `password` or `favoriteAnswer`) |
+| `DELETE` | `/:userId` | Logged-in (`protectRoute`) | Delete a user account (self-delete prevented) |
 
 ---
 
@@ -222,7 +220,7 @@ flowchart LR
 | `/signup` | `Signup` | Public | Registration with favorite question (2-user limit) |
 | `/forgot-password` | `ForgotPassword` | Public | 2-step password reset using favorite question |
 | `/change-password` | `ChangePassword` | Logged-in | Change password and optionally update favorite question |
-| `/admin/users` | `AdminUsers` | Admin only | View all users, track `X / 2` user limit, delete unknown users |
+| `/admin/users` | `AdminUsers` | Logged-in | View all users, track `X / 2` user limit, delete unknown users |
 
 ---
 

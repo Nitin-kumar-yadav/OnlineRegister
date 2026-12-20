@@ -48,9 +48,7 @@ export const useAuthStore = create((set) => ({
       const user = response.data.user || response.data;
       set({ authUser: user, isAuth: true });
       localStorage.setItem("authUser", JSON.stringify(user));
-      toast.success(
-        user?.role === "admin" ? "Logged in as Admin" : "Login successful"
-      );
+      toast.success("Login successful");
       return { success: true, user };
     } catch (error) {
       console.error(error);

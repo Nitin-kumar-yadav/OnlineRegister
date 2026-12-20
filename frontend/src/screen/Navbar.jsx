@@ -23,7 +23,6 @@ const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const isActive = (path) => location.pathname === path;
-  const isAdmin = authUser?.role === "admin";
 
   const scrollToSection = (id) => {
     setMobileOpen(false);
@@ -123,7 +122,7 @@ const Navbar = () => {
                 Dashboard
               </Link>
             </li>
-            {isAdmin && (
+            {authUser && (
               <li>
                 <Link
                   to="/admin/users"
@@ -212,21 +211,19 @@ const Navbar = () => {
             )}
           </button>
 
-          {/* Admin / Auth Status */}
+          {/* Auth Status */}
           {authUser ? (
             <div className="hidden md:flex items-center gap-1.5">
               <span
                 className="h-9 px-3 rounded-xl inline-flex items-center gap-1.5 text-xs font-semibold border"
                 style={{
-                  backgroundColor: isAdmin ? "var(--success-dim)" : "var(--bg-surface)",
-                  borderColor: isAdmin
-                    ? "color-mix(in srgb, var(--success) 35%, transparent)"
-                    : "var(--border-color)",
-                  color: isAdmin ? "var(--success)" : "var(--text-secondary)",
+                  backgroundColor: "var(--success-dim)",
+                  borderColor: "color-mix(in srgb, var(--success) 35%, transparent)",
+                  color: "var(--success)",
                 }}
               >
                 <HiOutlineShieldCheck className="w-4 h-4" />
-                <span>{isAdmin ? "Admin" : authUser.username}</span>
+                <span>{authUser.username}</span>
               </span>
               <Link
                 to="/change-password"
@@ -357,7 +354,7 @@ const Navbar = () => {
           >
             Dashboard
           </Link>
-          {isAdmin && (
+          {authUser && (
             <Link
               to="/admin/users"
               onClick={() => setMobileOpen(false)}
@@ -395,7 +392,7 @@ const Navbar = () => {
                 }}
                 className="text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-[var(--danger)] hover:bg-[var(--danger-dim)]"
               >
-                Logout ({isAdmin ? "Admin" : authUser.username})
+                Logout ({authUser.username})
               </button>
             </>
           ) : (
