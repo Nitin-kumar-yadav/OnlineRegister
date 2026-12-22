@@ -9,7 +9,6 @@ const MAX_USER_ACCOUNTS = 2;
 const formatUser = (user) => ({
   _id: user._id,
   username: user.username,
-  role: user.role,
   favoriteQuestion: user.favoriteQuestion || "",
 });
 
@@ -37,7 +36,7 @@ export const userRegister = async (req, res) => {
       return res.status(400).json({ message: "User already exists" });
     }
 
-    const userCount = await User.countDocuments({ role: { $ne: "admin" } });
+    const userCount = await User.countDocuments();
     if (userCount >= MAX_USER_ACCOUNTS) {
       return res.status(403).json({
         message: "Registration limit reached: Only 2 user accounts are allowed.",
@@ -49,7 +48,6 @@ export const userRegister = async (req, res) => {
     const user = await User.create({
       username: trimmedUsername,
       password: hashPassword,
-      role: "user",
       favoriteQuestion: favoriteQuestion.trim(),
       favoriteAnswer: hashAnswer,
     });
@@ -129,7 +127,7 @@ export const getFavoriteQuestion = async (req, res) => {
 
     if (!user.favoriteQuestion || !user.favoriteAnswer) {
       return res.status(400).json({
-        message: "No favorite question is set for this account. Contact Admin.",
+        message: "No favorite question is set for this account.",
       });
     }
 
@@ -165,7 +163,7 @@ export const resetPasswordWithQuestion = async (req, res) => {
 
     if (!user.favoriteQuestion || !user.favoriteAnswer) {
       return res.status(400).json({
-        message: "No favorite question is set for this account. Contact Admin.",
+        message: "No favorite question is set for this account.",
       });
     }
 
@@ -293,7 +291,7 @@ export const getSession = async (req, res) => {
   }
 };
 
-// TODO: getAllUsers controller for Admin
+// getAllUsers controller for listing all users
 export const getAllUsers = async (req, res) => {
   try {
     const users = await User.find()
@@ -306,7 +304,7 @@ export const getAllUsers = async (req, res) => {
   }
 };
 
-// TODO: deleteUser controller for Admin
+// deleteUser controller for deleting a user account
 export const deleteUser = async (req, res) => {
   try {
     const { userId } = req.params;

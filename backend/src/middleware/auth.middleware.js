@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
 import { User } from "../model/user.model.js";
-// TODO: protectRoute
+
 const protectRoute = async (req, res, next) => {
   try {
     const token = req.cookies?.token;
@@ -23,13 +23,4 @@ const protectRoute = async (req, res, next) => {
   }
 };
 
-const adminOnly = (req, res, next) => {
-  if (!req.user || req.user.role !== "admin") {
-    return res.status(403).json({
-      message: "Forbidden: Admin access required",
-    });
-  }
-  next();
-};
-
-export { protectRoute, adminOnly };
+export { protectRoute };

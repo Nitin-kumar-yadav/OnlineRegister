@@ -334,7 +334,7 @@ export const getEntries = async (req, res) => {
         const skip = (page - 1) * limit;
 
         const entries = await Data.find(query)
-            .sort({ createdAt: -1 })
+            .sort({ createdAt: -1, _id: -1 })
             .skip(skip)
             .limit(limit);
 
@@ -372,7 +372,7 @@ export const getAllEntries = async (req, res) => {
             }
         }
 
-        const entries = await Data.find(query).sort({ createdAt: -1 });
+        const entries = await Data.find(query).sort({ createdAt: -1, _id: -1 });
         return res.status(200).json(entries);
     } catch (error) {
         console.log(error);

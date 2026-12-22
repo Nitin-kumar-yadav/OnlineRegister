@@ -34,18 +34,15 @@ const Login = () => {
   };
 
   if (authUser) {
-    const isAdmin = authUser.role === "admin";
     return (
       <div className="min-h-screen w-full flex items-center justify-center pt-24 pb-12 px-4">
         <div className="w-full max-w-md glass-panel rounded-2xl p-8 text-center">
           <div
             className="w-12 h-12 rounded-xl mx-auto flex items-center justify-center mb-4 border"
             style={{
-              backgroundColor: isAdmin ? "var(--success-dim)" : "var(--accent-dim)",
-              borderColor: isAdmin
-                ? "color-mix(in srgb, var(--success) 35%, transparent)"
-                : "var(--accent-glow)",
-              color: isAdmin ? "var(--success)" : "var(--accent)",
+              backgroundColor: "var(--success-dim)",
+              borderColor: "color-mix(in srgb, var(--success) 35%, transparent)",
+              color: "var(--success)",
             }}
           >
             <HiOutlineShieldCheck className="w-6 h-6" />

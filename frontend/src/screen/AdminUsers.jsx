@@ -7,7 +7,7 @@ import {
   HiOutlineArrowLeft,
   HiOutlineArrowPath,
   HiOutlineMagnifyingGlass,
-  HiOutlineShieldCheck,
+  HiOutlineLockClosed,
   HiOutlineUser,
   HiOutlineUsers,
 } from "react-icons/hi2";
@@ -18,15 +18,15 @@ const AdminUsers = () => {
   const [confirmId, setConfirmId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
 
-  const isAdmin = authUser?.role === "admin";
+  const isLoggedIn = Boolean(authUser);
 
   useEffect(() => {
-    if (isAdmin) {
+    if (isLoggedIn) {
       getAllUsers();
     }
-  }, [isAdmin, getAllUsers]);
+  }, [isLoggedIn, getAllUsers]);
 
-  if (!isAdmin) {
+  if (!isLoggedIn) {
     return (
       <div className="min-h-screen w-full flex items-center justify-center pt-24 pb-12 px-4">
         <div className="glass-panel rounded-2xl p-8 max-w-md w-full text-center">
@@ -38,13 +38,13 @@ const AdminUsers = () => {
               color: "var(--danger)",
             }}
           >
-            <HiOutlineShieldCheck className="w-6 h-6" />
+            <HiOutlineLockClosed className="w-6 h-6" />
           </div>
           <h1 className="text-xl font-bold text-[var(--text-primary)]">
-            Admin Access Required
+            Login Required
           </h1>
           <p className="mt-1.5 text-sm text-[var(--text-muted)]">
-            Only Admin accounts can view all users and remove unknown users.
+            Please log in to view registered users and remove unknown accounts.
           </p>
           <div className="mt-6 flex items-center justify-center gap-3">
             <Link
@@ -55,7 +55,7 @@ const AdminUsers = () => {
                 color: "var(--accent-contrast)",
               }}
             >
-              Admin Login
+              Login
             </Link>
             <Link
               to="/dashboard"
@@ -77,7 +77,6 @@ const AdminUsers = () => {
   const filteredUsers = users.filter((u) =>
     (u.username || "").toLowerCase().includes(searchQuery.trim().toLowerCase())
   );
-  const regularUserCount = users.filter((u) => u.role !== "admin").length;
 
   const handleDelete = async (userId) => {
     if (confirmId !== userId) {
@@ -116,7 +115,7 @@ const AdminUsers = () => {
               }}
             >
               <HiOutlineUsers className="w-3.5 h-3.5" />
-              <span>Admin Directory</span>
+              <span>User Directory</span>
             </div>
             <div className="flex items-center gap-3 flex-wrap">
               <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--text-primary)]">
@@ -125,25 +124,15 @@ const AdminUsers = () => {
               <span
                 className="px-2.5 py-0.5 rounded-full text-xs font-semibold tabular-nums border"
                 style={{
-                  backgroundColor: "var(--bg-surface)",
-                  borderColor: "var(--border-color)",
-                  color: "var(--text-secondary)",
-                }}
-              >
-                {users.length} {users.length === 1 ? "user" : "users"}
-              </span>
-              <span
-                className="px-2.5 py-0.5 rounded-full text-xs font-semibold tabular-nums border"
-                style={{
-                  backgroundColor: regularUserCount > 2 ? "var(--warning-dim)" : "var(--accent-dim)",
+                  backgroundColor: users.length > 2 ? "var(--warning-dim)" : "var(--accent-dim)",
                   borderColor:
-                    regularUserCount > 2
+                    users.length > 2
                       ? "color-mix(in srgb, var(--warning) 40%, transparent)"
                       : "var(--accent-glow)",
-                  color: regularUserCount > 2 ? "var(--warning)" : "var(--accent)",
+                  color: users.length > 2 ? "var(--warning)" : "var(--accent)",
                 }}
               >
-                User Limit: {regularUserCount} / 2
+                User Limit: {users.length} / 2
               </span>
             </div>
             <p className="mt-1.5 text-sm text-[var(--text-muted)]">
@@ -209,9 +198,6 @@ const AdminUsers = () => {
                       Username
                     </th>
                     <th className="px-5 py-4 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--text-secondary)]">
-                      Role
-                    </th>
-                    <th className="px-5 py-4 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--text-secondary)]">
                       Created
                     </th>
                     <th className="px-5 py-4 text-right text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--text-secondary)]">
@@ -222,7 +208,6 @@ const AdminUsers = () => {
                 <tbody className="divide-y" style={{ borderColor: "var(--border-subtle)" }}>
                   {filteredUsers.map((user, index) => {
                     const isSelf = user._id === authUser?._id;
-                    const isUserAdmin = user.role === "admin";
                     const isConfirming = confirmId === user._id;
 
                     return (
@@ -239,18 +224,12 @@ const AdminUsers = () => {
                             <span
                               className="w-8 h-8 rounded-lg flex items-center justify-center border shrink-0"
                               style={{
-                                backgroundColor: isUserAdmin ? "var(--success-dim)" : "var(--bg-surface)",
-                                borderColor: isUserAdmin
-                                  ? "color-mix(in srgb, var(--success) 30%, transparent)"
-                                  : "var(--border-color)",
-                                color: isUserAdmin ? "var(--success)" : "var(--text-secondary)",
+                                backgroundColor: "var(--bg-surface)",
+                                borderColor: "var(--border-color)",
+                                color: "var(--text-secondary)",
                               }}
                             >
-                              {isUserAdmin ? (
-                                <HiOutlineShieldCheck className="w-4 h-4" />
-                              ) : (
-                                <HiOutlineUser className="w-4 h-4" />
-                              )}
+                              <HiOutlineUser className="w-4 h-4" />
                             </span>
                             <span className="text-sm font-semibold text-[var(--text-primary)]">
                               {user.username}
@@ -268,26 +247,6 @@ const AdminUsers = () => {
                               </span>
                             )}
                           </div>
-                        </td>
-                        <td className="px-5 py-3.5">
-                          <span
-                            className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider border"
-                            style={
-                              isUserAdmin
-                                ? {
-                                    backgroundColor: "var(--success-dim)",
-                                    borderColor: "color-mix(in srgb, var(--success) 35%, transparent)",
-                                    color: "var(--success)",
-                                  }
-                                : {
-                                    backgroundColor: "var(--bg-surface)",
-                                    borderColor: "var(--border-color)",
-                                    color: "var(--text-secondary)",
-                                  }
-                            }
-                          >
-                            {user.role || "user"}
-                          </span>
                         </td>
                         <td className="px-5 py-3.5 text-xs whitespace-nowrap text-[var(--text-muted)]">
                           {user.createdAt

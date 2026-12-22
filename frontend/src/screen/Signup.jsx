@@ -78,9 +78,6 @@ const Signup = () => {
           <h1 className="text-xl font-bold text-[var(--text-primary)]">
             Already signed in as {authUser.username}
           </h1>
-          <p className="mt-1.5 text-sm text-[var(--text-muted)]">
-            Role: {authUser.role === "admin" ? "Admin" : "Operator"}
-          </p>
           <div className="mt-6 flex flex-col gap-2.5">
             <Link
               to="/dashboard"
