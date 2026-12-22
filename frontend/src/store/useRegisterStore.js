@@ -88,7 +88,7 @@ export const useRegisterStore = create((set, get) => ({
     return response.data;
   },
 
-  addEntry: async (registerId, data) => {
+  addEntry: async (registerId, data, date = "") => {
     const response = await axios.post(`${BASE_URL}/api/register/${registerId}/entries`, {
       data,
     });
@@ -102,7 +102,7 @@ export const useRegisterStore = create((set, get) => ({
         },
       });
     }
-    await get().getEntries(registerId, { page: 1 });
+    await get().getEntries(registerId, { page: 1, date });
     return response.data;
   },
 

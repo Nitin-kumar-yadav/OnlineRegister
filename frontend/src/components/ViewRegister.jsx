@@ -153,11 +153,10 @@ const ViewRegister = () => {
         const strVal = String(val).trim();
         if (strVal !== "") data[key] = strVal;
       });
-      await addEntry(id, data);
+      await addEntry(id, data, filterDate);
       toast.success("Entry added successfully");
       resetForm();
       setShowAddRow(false);
-      await fetchEntries(1, filterDate);
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to add entry");
     } finally {
@@ -193,7 +192,10 @@ const ViewRegister = () => {
       }
 
       const rows = allEntries.map((entry, index) => {
-        const row = { "Letter No.": entry.letterNumber ?? entry.serialNumber ?? index + 1 };
+        const row = {
+          "Letter No.":
+            entry.letterNumber ?? entry.serialNumber ?? allEntries.length - index,
+        };
         fieldList.forEach((field) => {
           row[field.name] = entry.data?.[field.name] ?? "";
         });
@@ -711,7 +713,7 @@ const ViewRegister = () => {
                         const letterNoDisplay =
                           entry.letterNumber ??
                           entry.serialNumber ??
-                          (currentPage - 1) * ENTRIES_PER_PAGE + index + 1;
+                          totalEntries - ((currentPage - 1) * ENTRIES_PER_PAGE + index);
 
                         return (
                           <tr
